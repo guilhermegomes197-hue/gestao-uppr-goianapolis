@@ -1,4 +1,4 @@
-<!doctype html>
+!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -106,10 +106,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .dark .pill.pending{background:#5a2020;color:#fecaca}
 .dark .pill.info{background:#343434;color:#e5e5e5}
 
+.visitphotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.visitphotos figure{margin:0}.visitphotos img{width:100%;max-height:180px;object-fit:contain;border-radius:8px;background:#080808}.visitphotos figcaption{font-size:11px;margin-top:4px}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">🏗️</div><div><h1>GESTÃO UPPR</h1><small>Obra de Goianápolis · Painel de acompanhamento</small></div></div><div class="actions"><span id="cloudStatus" class="pill neutral">Nuvem desconectada</span><button class="secondary" onclick="openCloudLogin()">Entrar / sincronizar</button><button class="secondary" onclick="backup()">Exportar backup</button><button class="secondary" onclick="document.getElementById('restore').click()">Restaurar backup</button><button class="secondary" onclick="toggleTheme()" id="themeBtn">☀️ Modo claro</button><input id="restore" type="file" accept=".json" class="hidden" onchange="restoreBackup(event)"></div></header>
+<header><div class="brand"><div class="logo">🏗️</div><div><h1>GESTÃO UPPR</h1><small>Obra de Goianápolis · Painel de acompanhamento</small></div></div><div class="actions"><span id="cloudStatus" class="pill neutral">Conectando à nuvem…</span><button class="secondary" onclick="backup()">Exportar backup</button><button class="secondary" onclick="document.getElementById('restore').click()">Restaurar backup</button><button class="secondary" onclick="toggleTheme()" id="themeBtn">☀️ Modo claro</button><input id="restore" type="file" accept=".json" class="hidden" onchange="restoreBackup(event)"></div></header>
 <div class="wrap">
 <nav id="nav">
 <button class="tab active" data-page="painel">Visão geral</button><button class="tab" data-page="servicos">Serviços</button><button class="tab" data-page="cronograma">Programação semanal</button><button class="tab" data-page="controle">Controle de execução</button><button class="tab" data-page="materiais">Materiais</button><button class="tab" data-page="visitas">Diário de obra</button>
@@ -157,18 +158,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div class="sectionhead"><div><h2>Diário de obra</h2><div class="muted small">Visitas, observações e decisões</div></div><button class="primary" onclick="openVisit()">+ Registrar visita</button></div>
 <div id="visitRows"></div>
 </section>
-<div class="foot">Protótipo local: os dados ficam salvos neste navegador/dispositivo. Use “Exportar backup” regularmente. A sincronização entre dispositivos será implementada com banco de dados em nuvem na próxima etapa.</div>
+<div class="foot" id="appFoot">Conectando ao armazenamento em nuvem…</div>
 </main></div>
 <div id="modal" class="modal hidden"><div class="modalbox"><div class="sectionhead"><h2 id="modalTitle">Cadastro</h2><button class="secondary" onclick="closeModal()">Fechar</button></div><div id="modalBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https://untlxfxjqswyntrvtilr.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_6B9F3SdBWBCcv7rgC69xUQ_E7uAiD6j";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let authUser = null;
-let cloudReady = false;
-let cloudTimer = null;
-
+const SUPABASE_URL="https://untlxfxjqswyntrvtilr.supabase.co";
+const SUPABASE_KEY="sb_publishable_6B9F3SdBWBCcv7rgC69xUQ_E7uAiD6j";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let cloudReady=false;
 const seedServices=[
 ["Carceragem","Adequação das fundações dos pilares metálicos","Em andamento",0,"Adequar conforme orientação técnica registrada; validar solução antes da execução."],
 ["Carceragem","Fabricação das tesouras metálicas","Concluído",100,"Todas as tesouras do telhado estão prontas."],
@@ -236,98 +234,7 @@ let dots=records.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r.values[front])}" r="
 chart.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Curva de evolução física percentual">${grid}<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B+5}" stroke="currentColor" opacity=".5"/><line x1="${L}" y1="${H-B+5}" x2="${W-R}" y2="${H-B+5}" stroke="currentColor" opacity=".5"/><polyline points="${pts}" fill="none" stroke="#16a36a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}<line id="evoGuide" x1="${x(records.length-1)}" y1="${T}" x2="${x(records.length-1)}" y2="${H-B}" stroke="#e0a12b" stroke-dasharray="4 4" stroke-width="2"/></svg>`;
 cursor.max=records.length-1;cursor.value=records.length-1;inspectEvolution(cursor.value)}
 function inspectEvolution(index){let front=document.getElementById("evoFront")?.value;let records=db.evolution.filter(r=>r.values&&r.values[front]!==undefined);if(!records.length)return;let i=Math.max(0,Math.min(records.length-1,Number(index)||0)),r=records[i];document.getElementById("evoDetail").innerHTML=`<b>${esc(r.date)}</b> · Avanço físico: <b>${r.values[front]}%</b>${r.note?`<div class="muted small">${esc(r.note)}</div>`:""}`;let guide=document.getElementById("evoGuide");if(guide){let W=720,L=48,R=18,x=L+(records.length===1?(W-L-R)/2:i*(W-L-R)/(records.length-1));guide.setAttribute("x1",x);guide.setAttribute("x2",x)}}
-function save(){
- localStorage.setItem("uppr_db",JSON.stringify(db));
- render();
- if(authUser && cloudReady){
-  clearTimeout(cloudTimer);
-  cloudTimer=setTimeout(saveCloud,900);
- }
-}
-async function saveCloud(){
- if(!authUser || !cloudReady) return;
- setCloudStatus("Sincronizando…","partial");
- const {error}=await supabaseClient.from("uppr_app_state").upsert({
-  id:"principal", data:db, updated_by:authUser.id, updated_at:new Date().toISOString()
- },{onConflict:"id"});
- if(error){console.error(error);setCloudStatus("Erro ao sincronizar","pending");alert("Não foi possível salvar na nuvem: "+error.message);}
- else setCloudStatus("Sincronizado","ok");
-}
-function setCloudStatus(message,kind="neutral"){
- const el=document.getElementById("cloudStatus");
- if(el){el.textContent=message;el.className="pill "+kind;}
-}
-function openCloudLogin(){
- show("Acesso e sincronização na nuvem",`
-  <p class="muted small">Entre com o e-mail e a senha cadastrados no Supabase Auth. O usuário também precisa estar autorizado na tabela <b>profiles</b>.</p>
-  <label>E-mail</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="seu e-mail">
-  <label>Senha</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Sua senha">
-  <div class="actions" style="margin-top:14px">
-   <button class="primary" onclick="cloudSignIn()">Entrar e sincronizar</button>
-   <button class="secondary" onclick="cloudSignUp()">Criar usuário</button>
-   <button class="secondary" onclick="cloudSignOut()">Sair</button>
-  </div>
-  <p class="muted small">A criação de usuário não concede acesso automaticamente. Um administrador deverá autorizar o perfil no banco de dados.</p>
- `);
-}
-async function cloudSignIn(){
- const email=document.getElementById("cloudEmail").value.trim();
- const password=document.getElementById("cloudPassword").value;
- if(!email||!password)return alert("Informe e-mail e senha.");
- const {error}=await supabaseClient.auth.signInWithPassword({email,password});
- if(error)return alert("Falha no login: "+error.message);
- closeModal();
-}
-async function cloudSignUp(){
- const email=document.getElementById("cloudEmail").value.trim();
- const password=document.getElementById("cloudPassword").value;
- if(!email||!password)return alert("Informe e-mail e senha.");
- if(password.length<8)return alert("Use uma senha com pelo menos 8 caracteres.");
- const {error}=await supabaseClient.auth.signUp({email,password});
- if(error)return alert("Não foi possível criar o usuário: "+error.message);
- alert("Cadastro enviado. Se a confirmação de e-mail estiver ativa, confirme o e-mail antes de entrar. Depois, o administrador deverá autorizar seu perfil.");
-}
-async function cloudSignOut(){
- await supabaseClient.auth.signOut();
- authUser=null;cloudReady=false;setCloudStatus("Nuvem desconectada","neutral");closeModal();
-}
-async function loadCloudForUser(user){
- authUser=user;cloudReady=false;setCloudStatus("Verificando acesso…","partial");
- const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("id,role").eq("id",user.id).maybeSingle();
- if(profileError || !profile){
-  setCloudStatus("Usuário não autorizado","pending");
-  await supabaseClient.auth.signOut();authUser=null;
-  alert("Seu login foi realizado, mas este usuário ainda não está autorizado. Peça ao administrador para cadastrar seu ID na tabela profiles.");
-  return;
- }
- const {data,error}=await supabaseClient.from("uppr_app_state").select("data").eq("id","principal").maybeSingle();
- if(error){setCloudStatus("Erro de acesso","pending");alert("Erro ao acessar os dados da obra: "+error.message);return;}
- if(data && data.data){
-  const useCloud=confirm("Já existem dados da obra na nuvem.\n\nOK = carregar os dados da nuvem neste dispositivo.\nCancelar = enviar os dados atuais deste navegador para a nuvem.");
-  if(useCloud){
-   db=data.data;
-   db.fronts=db.fronts||[...new Set([...db.services.map(s=>s.front),...db.plans.map(p=>p.front)].filter(Boolean))];
-   db.evolution=db.evolution||[];db.stages=db.stages||["Geral"];
-   db.services.forEach(s=>{if(!s.stage)s.stage="Geral";});
-   localStorage.setItem("uppr_db",JSON.stringify(db));render();
-  } else {
-   const {error:upErr}=await supabaseClient.from("uppr_app_state").upsert({id:"principal",data:db,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"id"});
-   if(upErr){setCloudStatus("Erro ao enviar dados","pending");alert("Não foi possível enviar os dados locais: "+upErr.message);return;}
-  }
- } else {
-  const {error:upErr}=await supabaseClient.from("uppr_app_state").insert({id:"principal",data:db,updated_by:user.id});
-  if(upErr){setCloudStatus("Erro ao iniciar nuvem","pending");alert("Não foi possível criar o primeiro registro: "+upErr.message);return;}
- }
- cloudReady=true;setCloudStatus("Sincronizado","ok");closeModal();
-}
-async function initCloud(){
- const {data:{session}}=await supabaseClient.auth.getSession();
- if(session?.user) await loadCloudForUser(session.user);
- supabaseClient.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_IN" && session?.user) setTimeout(()=>loadCloudForUser(session.user),0);
-  if(event==="SIGNED_OUT"){authUser=null;cloudReady=false;setCloudStatus("Nuvem desconectada","neutral");}
- });
-}
+async function save(){localStorage.setItem("uppr_db",JSON.stringify(db));render();if(!cloudReady)return;const st=document.getElementById("cloudStatus");try{if(st)st.textContent="Salvando…";const {error}=await supabaseClient.from("uppr_app_state").upsert({id:"principal",data:db,updated_at:new Date().toISOString()},{onConflict:"id"});if(error)throw error;if(st){st.textContent="Nuvem sincronizada";st.className="pill ok";}}catch(e){console.error(e);if(st){st.textContent="Erro na nuvem";st.className="pill pending";}alert("Os dados ficaram salvos neste dispositivo, mas a sincronização falhou: "+(e.message||e));}}
 function statusClass(s){return s==="Concluído"||s==="Recebido"?"ok":s==="Em andamento"||s==="Parcial"||s==="Aguardando material"?"partial":s==="Programado"?"info":"pending"}
 function pill(s){return `<span class="pill ${statusClass(s)}">${s}</span>`}
 function render(){
@@ -362,7 +269,7 @@ let controlPeriods=[...new Set(db.plans.map(x=>(x.period||"Período não informa
 document.getElementById("controlRows").innerHTML=controlPeriods.map(period=>{let items=db.plans.filter(x=>(x.period||"Período não informado").trim()===period);let done=items.filter(x=>x.executionStatus==="Executada").length,partial=items.filter(x=>x.executionStatus==="Parcialmente executada").length;return `<tr class="period-group"><td colspan="5"><div class="period-title"><span>▣ ${esc(period)}</span><span class="period-count">${items.length} atividade(s) · ${done} concluída(s) · ${partial} parcial(is)</span></div></td></tr>`+items.map(x=>`<tr class="period-item"><td>${esc(x.period)}</td><td>${esc(x.front)}</td><td><b>${esc(x.task)}</b><div class="muted small">${esc(x.team||"")}</div></td><td><div class="exec-actions">${[["Executada","sel-done","✓ Executada"],["Parcialmente executada","sel-partial","◐ Parcial"],["Não executada","sel-no","✕ Não executada"],["Pendente","sel-pending","○ Pendente"]].map(([v,cl,txt])=>`<button class="${(x.executionStatus||"Pendente")===v?cl:""}" onclick="setPlanExecution(${x.id},'${v}')">${txt}</button>`).join("")}</div></td><td><textarea rows="2" placeholder="Registrar observações..." onchange="setPlanNote(${x.id},this.value)">${esc(x.executionNote||"")}</textarea></td></tr>`).join("")}).join("")||'<tr><td colspan="5" class="empty">Cadastre atividades na aba Programação semanal para iniciar o controle.</td></tr>';
 let weeks=[...new Set(db.materials.map(x=>x.week||"Semana não informada"))];
 document.getElementById("materialRows").innerHTML=weeks.map(w=>{let items=db.materials.filter(x=>(x.week||"Semana não informada")===w);return `<tr class="weekhead"><td colspan="8"><b>📅 Semana: ${esc(w)}</b> <span class="muted small">(${items.length} materiais)</span></td></tr>`+items.map(x=>{let bal=x.received-x.used,pend=Math.max(0,x.requested-x.received),st=x.received>=x.requested?"Recebido":x.received>0?"Parcial":"Pendente";return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.unit)}</td><td>${x.requested}</td><td>${x.received}</td><td>${x.used}</td><td>${bal}</td><td>${pill(st)}${pend?`<div class="small muted">Faltam ${pend}</div>`:""}</td><td><label class="receivecheck"><input type="checkbox" ${x.requested>0&&x.received>=x.requested?"checked":""} onchange="setMaterialReceived(${x.id},this.checked)"> Recebido</label><button class="secondary" onclick="editMaterial(${x.id})">Editar</button></td></tr>`}).join("")}).join("");
-document.getElementById("visitRows").innerHTML=db.visits.slice().reverse().map(x=>`<div class="panel" style="margin-bottom:10px"><b>Visita de ${esc(x.date)}</b><p>${esc(x.notes)}</p><button class="secondary" onclick="editVisit(${x.id})">Editar</button></div>`).join("");
+document.getElementById("visitRows").innerHTML=db.visits.slice().reverse().map(x=>`<div class="panel" style="margin-bottom:10px"><b>Visita de ${esc(x.date)}</b><p>${esc(x.notes)}</p>${(x.photos||[]).length?`<div class="visitphotos">${x.photos.map(ph=>`<figure><img src="${esc(ph.url)}"><figcaption>${esc(ph.caption||"")}</figcaption></figure>`).join("")}</div>`:""}<div class="actions"><button class="secondary" onclick="editVisit(${x.id})">Editar</button><button class="primary" onclick="printVisit(${x.id})">Imprimir relatório</button></div></div>`).join("");
 }
 function setServiceFront(front){activeServiceFront=front;render()}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -383,14 +290,18 @@ function savePlan(id){let o={id:id||Date.now(),period:pp.value,front:pf.value,ta
 function editPlan(id){openPlan(db.plans.find(x=>x.id===id))}
 function setPlanExecution(id,status){let x=db.plans.find(p=>p.id===id);if(!x)return;x.executionStatus=status;save()}
 function setPlanNote(id,note){let x=db.plans.find(p=>p.id===id);if(!x)return;x.executionNote=note;localStorage.setItem("uppr_db",JSON.stringify(db))}
-function openVisit(x={}){show(x.id?"Editar visita":"Registrar visita",`<label>Data</label><input id="vd" placeholder="DD/MM/AAAA" value="${esc(x.date||"")}"><label>Observações e serviços observados</label><textarea id="vn" rows="6">${esc(x.notes||"")}</textarea><div class="actions" style="margin-top:14px"><button class="primary" onclick="saveVisit(${x.id||0})">Salvar</button>${x.id?`<button class="danger" onclick="deleteItem('visits',${x.id})">Excluir</button>`:""}</div>`)}
-function saveVisit(id){let o={id:id||Date.now(),date:vd.value,notes:vn.value};let i=db.visits.findIndex(x=>x.id===id);i<0?db.visits.push(o):db.visits[i]=o;closeModal();save()}
+function openVisit(x={}){show(x.id?"Editar visita":"Registrar visita",`<label>Data</label><input id="vd" placeholder="DD/MM/AAAA" value="${esc(x.date||new Date().toLocaleDateString("pt-BR"))}"><label>Observações e serviços observados</label><textarea id="vn" rows="6">${esc(x.notes||"")}</textarea><label>Fotografias (até 8 por registro; JPEG, PNG ou WebP; até 10 MB cada)</label><input id="vphotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><div class="muted small">As fotos serão enviadas ao Supabase ao salvar.</div>${(x.photos||[]).length?`<div class="visitphotos">${x.photos.map((ph,i)=>`<figure><img src="${esc(ph.url)}"><figcaption>${esc(ph.caption||"")} <button type="button" class="danger" onclick="removeVisitPhoto(${x.id},${i})">Remover</button></figcaption></figure>`).join("")}</div>`:""}<div class="actions" style="margin-top:14px"><button class="primary" id="saveVisitBtn" onclick="saveVisit(${x.id||0})">Salvar</button>${x.id?`<button class="danger" onclick="deleteItem('visits',${x.id})">Excluir</button>`:""}</div>`)}
+async function saveVisit(id){const btn=document.getElementById("saveVisitBtn");if(btn){btn.disabled=true;btn.textContent="Salvando…";}try{const old=db.visits.find(v=>v.id===id)||{};const files=[...(document.getElementById("vphotos")?.files||[])];const photos=[...(old.photos||[])];if(photos.length+files.length>8)throw new Error("O limite é de 8 fotos por registro.");for(const file of files){if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Use imagens JPEG, PNG ou WebP.");if(file.size>10*1024*1024)throw new Error("Cada foto deve ter no máximo 10 MB.");const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=`diario/${Date.now()}-${Math.random().toString(36).slice(2,8)}-${clean}`;const {data:up,error}=await supabaseClient.storage.from("diario-fotos").upload(path,file,{contentType:file.type,upsert:false});if(error)throw new Error("Falha ao enviar foto: "+error.message);const {data:pub}=supabaseClient.storage.from("diario-fotos").getPublicUrl(up.path);photos.push({url:pub.publicUrl,path:up.path,caption:prompt("Legenda da foto:",file.name)||file.name});}const o={id:id||Date.now(),date:document.getElementById("vd").value,notes:document.getElementById("vn").value,photos};if(!o.date.trim())throw new Error("Informe a data.");if(!o.notes.trim())throw new Error("Informe os serviços observados.");const i=db.visits.findIndex(v=>v.id===id);if(i<0)db.visits.push(o);else db.visits[i]=o;closeModal();await save();}catch(e){console.error(e);alert("Não foi possível salvar o diário.\n\n"+(e.message||e)+"\n\nO formulário continua aberto para nova tentativa.");}finally{if(btn&&btn.isConnected){btn.disabled=false;btn.textContent="Salvar";}}}
 function editVisit(id){openVisit(db.visits.find(x=>x.id===id))}
+function removeVisitPhoto(id,index){const v=db.visits.find(x=>x.id===id);if(!v)return;if(!confirm("Remover esta foto do registro?"))return;v.photos.splice(index,1);save();openVisit(v)}
+function printVisit(id){const v=db.visits.find(x=>x.id===id);if(!v)return;const w=window.open("","_blank");if(!w)return alert("Permita pop-ups para imprimir.");w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório de visita</title><style>body{font:13px Arial;padding:24px;color:#111}.head{text-align:center;border-bottom:3px solid #d4aa00;padding-bottom:12px;margin-bottom:20px}.head h2{font-size:16px;color:#000;margin:0}.photos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}figure{margin:0;break-inside:avoid}img{width:100%;max-height:280px;object-fit:contain}figcaption{font-size:11px;margin-top:5px}@page{size:A4;margin:15mm}</style></head><body><div class="head"><h2>POLÍCIA PENAL DO ESTADO DE GOIÁS</h2></div><h1>DIÁRIO DE OBRA</h1><p><b>Obra:</b> UPPR de Goianápolis</p><p><b>Data:</b> ${esc(v.date)}</p><h3>Serviços observados, observações e conclusão</h3><p>${esc(v.notes).replace(/\n/g,"<br>")}</p><div class="photos">${(v.photos||[]).map(ph=>`<figure><img src="${esc(ph.url)}"><figcaption>${esc(ph.caption||"")}</figcaption></figure>`).join("")}</div></body></html>`);w.document.close();Promise.all([...w.document.images].map(im=>im.complete?Promise.resolve():new Promise(r=>{im.onload=r;im.onerror=r}))).then(()=>setTimeout(()=>{w.focus();w.print()},350));}
 function deleteItem(key,id){if(!confirm("Excluir este registro?"))return;db[key]=db[key].filter(x=>x.id!==id);closeModal();save()}
 function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup_gestao_uppr.json";a.click();URL.revokeObjectURL(a.href)}
 function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.services||!d.materials||!d.plans||!d.visits)throw Error();db=d;save();alert("Backup restaurado.")}catch(_){alert("Arquivo de backup inválido.")}};r.readAsText(f)}
-render();
+async function initCloud(){const st=document.getElementById("cloudStatus");try{if(st)st.textContent="Conectando à nuvem…";const {data,error}=await supabaseClient.from("uppr_app_state").select("data").eq("id","principal").maybeSingle();if(error)throw error;if(data&&data.data){db={...db,...data.data};localStorage.setItem("uppr_db",JSON.stringify(db));}else{const {error:er}=await supabaseClient.from("uppr_app_state").upsert({id:"principal",data:db,updated_at:new Date().toISOString()},{onConflict:"id"});if(er)throw er;}cloudReady=true;if(st){st.textContent="Nuvem sincronizada";st.className="pill ok";}document.getElementById("appFoot").textContent="Dados sincronizados com o Supabase. Exporte backups periodicamente.";}catch(e){console.error(e);if(st){st.textContent="Nuvem indisponível";st.className="pill pending";}document.getElementById("appFoot").textContent="Falha na conexão com a nuvem: "+(e.message||e);}render();}
 initCloud();
 </script>
+</body>
+</html>
 </body>
 </html>
