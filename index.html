@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestão UPPR Goianápolis</title>
+<style>
+:root{--navy:#14243a;--blue:#2563eb;--bg:#f3f6fa;--line:#e2e8f0;--text:#172334;--muted:#64748b;--green:#15803d;--yellow:#a16207;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Arial;background:var(--bg);color:var(--text)}
+header{background:var(--navy);color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:11px;background:#2563eb;display:grid;place-items:center;font-size:22px}
+h1{font-size:18px;margin:0}header small{color:#cbd5e1}.wrap{max-width:1200px;margin:auto;padding:20px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}.tab,button{border:0;border-radius:9px;padding:10px 13px;cursor:pointer;font-weight:600}
+.tab{background:#e7edf5;color:#334155}.tab.active{background:var(--blue);color:white}
+button.primary{background:var(--blue);color:#fff}button.secondary{background:#e8eef7;color:#24364b}button.danger{background:#fee2e2;color:#991b1b}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}.metric{font-size:27px;font-weight:750;margin-top:5px}.muted{color:var(--muted)}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+h2{font-size:18px;margin:0}h3{font-size:15px;margin:0 0 10px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#475569;background:#f8fafc;font-weight:700}
+.pill{display:inline-block;border-radius:30px;padding:4px 8px;font-size:11px;font-weight:750;white-space:nowrap}.ok{background:#dcfce7;color:#166534}.partial{background:#fef3c7;color:#92400e}.pending{background:#fee2e2;color:#991b1b}.info{background:#dbeafe;color:#1d4ed8}.neutral{background:#e2e8f0;color:#475569}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:9px;font:inherit;background:white;color:var(--text)}label{font-size:12px;font-weight:700;color:#475569;display:block;margin:9px 0 5px}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.actions{display:flex;gap:7px;flex-wrap:wrap}.hidden{display:none!important}.bar{height:8px;background:#e2e8f0;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:#2563eb}.small{font-size:12px}.empty{padding:25px;text-align:center;color:var(--muted)}
+.modal{position:fixed;inset:0;background:#0f172a88;display:grid;place-items:center;padding:16px;z-index:5}.modalbox{background:white;border-radius:15px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}.foot{color:var(--muted);font-size:11px;margin:18px 2px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.wrap{padding:12px}header{padding:14px}.tablewrap{overflow:auto}table{min-width:650px}}
+@media(max-width:420px){.cards{grid-template-columns:1fr 1fr}.metric{font-size:23px}.tab{padding:9px 10px;font-size:12px}}
+.weekhead td{background:#eaf0f8;padding:12px}.receivecheck{display:inline-flex;align-items:center;gap:4px;margin-right:8px;white-space:nowrap;font-size:12px}.receivecheck input{width:auto}
+.chartbars{display:grid;gap:12px;margin-top:14px}.chartrow{display:grid;grid-template-columns:minmax(105px,1fr) 2fr 38px;gap:10px;align-items:center}.charttrack{height:13px;background:#e8edf4;border-radius:99px;overflow:hidden}.chartfill{height:100%;border-radius:99px;background:#2563eb}.chartfill.green{background:#16a34a}.chartfill.yellow{background:#d99a16}.chartfill.red{background:#dc5252}.chartfill.gray{background:#94a3b8}.chartlegend{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.legenddot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.visitline{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.visitdot{width:10px;height:10px;border-radius:50%;background:var(--blue);margin-top:5px;flex:none}.dark .weekhead td{background:#24354c}
+@media(max-width:650px){.chartrow{grid-template-columns:105px 1fr 34px;gap:6px}.grid2{grid-template-columns:1fr}}
+
+:root.dark{--navy:#080f1d;--blue:#4f83ff;--bg:#0e1726;--line:#29364a;--text:#e5edf8;--muted:#9aabc2;--green:#34d399;--yellow:#fbbf24;--red:#fb7185}
+.dark body{background:var(--bg);color:var(--text)}.dark .card,.dark .panel,.dark .modalbox{background:#172337;border-color:var(--line)}.dark th{background:#202e43;color:#d6e1f1}.dark td,.dark th{border-color:var(--line)}.dark .tab{background:#25344a;color:#dbe7f7}.dark .tab.active{background:var(--blue);color:white}.dark button.secondary{background:#293a53;color:#e5edf8}.dark input,.dark select,.dark textarea{background:#101b2b;color:#e5edf8;border-color:#43536b}.dark .pill.ok{background:#123d35;color:#86efc5}.dark .pill.partial{background:#493817;color:#fde68a}.dark .pill.pending{background:#4a202a;color:#fecdd3}.dark .pill.info{background:#1e365d;color:#bfdbfe}.dark .bar{background:#29364a}.dark #cronograma tbody tr,.dark #controle tbody tr{background:#172337;border-color:var(--line)}
+.frontitem{padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;background:rgba(120,140,170,.08)}hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.evochart{width:100%;overflow-x:auto}.evochart svg{width:100%;min-width:420px;display:block}.evoempty{padding:26px;text-align:center;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}.evoinspect{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;align-items:center;margin:12px 0}.evoinspect input{grid-column:2}.evoDetail{grid-column:1/-1;padding:10px 12px;border-radius:9px;background:rgba(22,163,74,.10)}.dark .evoDetail{background:#12382f}@media(max-width:650px){.evoinspect{grid-template-columns:1fr}.evoinspect input{grid-column:1}}
+.frontitem{padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;background:rgba(120,140,170,.08)}
+
+
+/* Interface visual e uso em telas pequenas */
+.metric{letter-spacing:-.5px}.card{box-shadow:0 2px 8px rgba(15,23,42,.035)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.exec-actions{display:flex;gap:5px;flex-wrap:wrap;min-width:230px}
+.exec-actions button{font-size:11px;padding:7px 9px;background:#eef2f7;color:#334155}
+.exec-actions button.sel-done{background:#dcfce7;color:#166534;box-shadow:inset 0 0 0 1px #86efac}
+.exec-actions button.sel-partial{background:#fef3c7;color:#92400e;box-shadow:inset 0 0 0 1px #fcd34d}
+.exec-actions button.sel-no{background:#fee2e2;color:#991b1b;box-shadow:inset 0 0 0 1px #fca5a5}
+.exec-actions button.sel-pending{background:#dbeafe;color:#1d4ed8;box-shadow:inset 0 0 0 1px #93c5fd}
+.dark .exec-actions button{background:#29364a;color:#e5edf8}
+.dark .exec-actions button.sel-done{background:#123d35;color:#86efc5}
+.dark .exec-actions button.sel-partial{background:#493817;color:#fde68a}
+.dark .exec-actions button.sel-no{background:#4a202a;color:#fecdd3}
+.dark .exec-actions button.sel-pending{background:#1e365d;color:#bfdbfe}
+@media(max-width:650px){
+ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ nav .tab{width:100%;min-height:42px}
+ #cronograma table,#controle table{min-width:0}
+ #cronograma thead,#controle thead{display:none}
+ #cronograma tbody tr,#controle tbody tr{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:8px}
+ #cronograma td,#controle td{display:block;border:0;padding:6px 8px}
+ #cronograma td:before,#controle td:before{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:750;margin-bottom:2px}
+ #cronograma td:nth-child(1):before{content:"Período"}#cronograma td:nth-child(2):before{content:"Ambiente"}#cronograma td:nth-child(3):before{content:"Atividade prevista"}#cronograma td:nth-child(4):before{content:"Responsável"}#cronograma td:nth-child(5):before{content:"Ações"}
+ #controle td:nth-child(1):before{content:"Período"}#controle td:nth-child(2):before{content:"Ambiente"}#controle td:nth-child(3):before{content:"Atividade programada"}#controle td:nth-child(4):before{content:"Situação — toque para atualizar"}#controle td:nth-child(5):before{content:"Observações"}
+ #cronograma td:last-child,#controle td:last-child{padding-bottom:10px}
+ #cronograma .empty,#controle .empty{display:block}
+ #cronograma tbody tr td[colspan],#controle tbody tr td[colspan]{text-align:center}
+ .exec-actions{min-width:0}
+}
+
+
+/* Tema escuro fixo com amarelo de destaque e separação visual por período */
+:root.dark{--navy:#050505;--blue:#f5c400;--bg:#080808;--line:#343434;--text:#f5f5f5;--muted:#b5b5b5}
+.dark body{background:#080808;color:#f5f5f5}
+.dark header{background:#050505;border-bottom:1px solid #303030}
+.dark .card,.dark .panel,.dark .modalbox{background:#151515;border-color:#353535}
+.dark .tab{background:#242424;color:#f1f1f1}
+.dark .tab.active{background:#f5c400;color:#111}
+.dark button.primary,.dark button.secondary{background:#f5c400;color:#111}
+.dark button.primary:hover,.dark button.secondary:hover,.dark .tab.active:hover{background:#ffd633;color:#080808}
+.dark button.danger{background:#6b2020;color:#fff}
+.dark .period-group td{padding:0;border:0;background:transparent}
+.dark .period-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0 5px;padding:13px 15px;background:#292300;border:1px solid #806900;border-left:5px solid #f5c400;border-radius:10px;color:#ffe16b;font-weight:800;font-size:14px}
+.dark .period-count{font-size:11px;font-weight:600;color:#e6d58a}
+.dark .period-item td{background:#151515}
+.dark .period-item td:first-child{border-left:3px solid #806900}
+.dark .exec-actions button{background:#292929;color:#f0f0f0}
+.dark .exec-actions button.sel-done{background:#164b38;color:#a7f3d0}
+.dark .exec-actions button.sel-partial{background:#57420a;color:#fde68a}
+.dark .exec-actions button.sel-no{background:#5a2020;color:#fecaca}
+.dark .exec-actions button.sel-pending{background:#343434;color:#fff}
+.dark input,.dark select,.dark textarea{background:#101010;color:#f5f5f5;border-color:#555}
+.dark th{background:#202020;color:#f5d95b}
+.dark .bar{background:#333}
+@media(max-width:650px){.dark .period-group td{padding:0 0 2px}.dark .period-title{margin:12px 0 5px;padding:12px}.dark .period-item{border:1px solid #393939;border-radius:10px;overflow:hidden}.dark .period-item td{background:#151515}}
+
+
+/* Semântica universal de cores para status: verde, amarelo e vermelho */
+.dark .exec-actions button.sel-done,
+.dark .exec-actions button:not(.sel-partial):not(.sel-no):not(.sel-pending):has(+ .never){background:#164b38;color:#a7f3d0}
+.dark .exec-actions button{transition:filter .15s ease,box-shadow .15s ease}
+.dark .exec-actions button[onclick*="Executada"]{background:#164b38;color:#a7f3d0}
+.dark .exec-actions button[onclick*="Parcialmente"]{background:#57420a;color:#fde68a}
+.dark .exec-actions button[onclick*="Não executada"]{background:#5a2020;color:#fecaca}
+.dark .exec-actions button[onclick*="Pendente"]{background:#343434;color:#e5e5e5}
+.dark .exec-actions button.sel-done{box-shadow:inset 0 0 0 2px #34d399;font-weight:850}
+.dark .exec-actions button.sel-partial{box-shadow:inset 0 0 0 2px #facc15;font-weight:850}
+.dark .exec-actions button.sel-no{box-shadow:inset 0 0 0 2px #f87171;font-weight:850}
+.dark .exec-actions button.sel-pending{box-shadow:inset 0 0 0 2px #9ca3af;font-weight:850}
+.dark .exec-actions button:hover{filter:brightness(1.22)}
+.dark .pill.ok{background:#164b38;color:#a7f3d0}
+.dark .pill.partial{background:#57420a;color:#fde68a}
+.dark .pill.pending{background:#5a2020;color:#fecaca}
+.dark .pill.info{background:#343434;color:#e5e5e5}
+
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">🏗️</div><div><h1>GESTÃO UPPR</h1><small>Obra de Goianápolis · Painel de acompanhamento</small></div></div><div class="actions"><button class="secondary" onclick="backup()">Exportar backup</button><button class="secondary" onclick="document.getElementById('restore').click()">Restaurar backup</button><button class="secondary" onclick="toggleTheme()" id="themeBtn">☀️ Modo claro</button><input id="restore" type="file" accept=".json" class="hidden" onchange="restoreBackup(event)"></div></header>
+<div class="wrap">
+<nav id="nav">
+<button class="tab active" data-page="painel">Visão geral</button><button class="tab" data-page="servicos">Serviços</button><button class="tab" data-page="cronograma">Programação semanal</button><button class="tab" data-page="controle">Controle de execução</button><button class="tab" data-page="materiais">Materiais</button><button class="tab" data-page="visitas">Diário de obra</button>
+</nav>
+<main>
+<section id="painel">
+<div class="sectionhead"><div><h2>Painel geral</h2><div class="muted small">Resumo do acompanhamento da obra</div></div><span class="pill info">Versão 7 · Visual</span></div>
+<div class="cards">
+<div class="card"><div class="muted">Serviços cadastrados</div><div class="metric" id="mTotal">0</div></div>
+<div class="card"><div class="muted">Concluídos</div><div class="metric" id="mDone">0</div></div>
+<div class="card"><div class="muted">Em andamento</div><div class="metric" id="mDoing">0</div></div>
+<div class="card"><div class="muted">Materiais pendentes</div><div class="metric" id="mMat">0</div></div>
+</div>
+<div class="panel" id="weeklyOverview" style="margin-bottom:14px">
+<div class="sectionhead"><div><h3>Planejado × executado</h3><div class="muted small">Resumo automático das atividades cadastradas na programação semanal.</div></div><button class="secondary" onclick="document.querySelector('[data-page=controle]').click()">Abrir controle</button></div>
+<div class="cards" id="weeklyMetrics"></div><div class="bar"><span id="weeklyProgress" style="width:0%;background:#16a34a"></span></div><div class="muted small" id="weeklyCaption" style="margin-top:7px"></div>
+</div>
+<div class="panel" id="physicalEvolution" style="margin-top:14px">
+<div class="sectionhead"><div><h3>Curva de evolução física da obra</h3><div class="muted small">Acompanhamento percentual ao longo das visitas — sem eixo financeiro.</div></div><div class="actions"><select id="evoFront" onchange="renderEvolution()"></select><button class="primary" onclick="recordEvolution()">+ Registrar evolução</button></div></div>
+<div id="evoChart" class="evochart"></div>
+<div class="evoinspect"><label for="evoCursor">Percorra os registros:</label><input id="evoCursor" type="range" min="0" max="0" value="0" oninput="inspectEvolution(this.value)"><div id="evoDetail" class="evoDetail">Registre a primeira evolução para começar a acompanhar a curva.</div></div>
+<div class="muted small">O percentual é calculado pela média dos avanços informados nos serviços do ambiente. Registre uma evolução após atualizar os serviços em cada visita. O histórico não é recalculado retroativamente.</div>
+</div>\n<div class="grid2"><div class="panel"><h3>Avanço registrado por frente</h3><div class="muted small">Média dos percentuais informados nos serviços de cada ambiente.</div><div id="frontSummary"></div></div><div class="panel"><h3>Situação dos serviços</h3><div id="statusChart" class="chartbars"></div><div class="muted small">Acompanhe a distribuição dos serviços cadastrados por situação.</div></div></div>
+<div class="grid2" style="margin-top:14px"><div class="panel"><h3>Controle de materiais</h3><div id="materialChart" class="chartbars"></div><div class="muted small">Situação calculada com base nas quantidades cadastradas. Confira os itens pré-carregados antes de usar como saldo oficial.</div></div><div class="panel"><h3>Histórico de acompanhamento</h3><div id="visitChart"></div><div class="muted small">Registros de visitas cadastrados no diário; não representa avanço físico medido.</div></div></div>
+<div class="panel" style="margin-top:14px"><h3>Alertas e próximos passos</h3><ul id="alerts"><li>Atualize o status dos serviços após cada visita.</li><li>Registre entregas e consumo de materiais.</li><li>Cadastre datas quando o planejamento estiver definido.</li></ul></div>
+</section>
+<section id="servicos" class="hidden">
+<div class="sectionhead"><div><h2>Cadastro de serviços</h2><div class="muted small">Lista mestra das frentes de trabalho</div></div><div class="actions"><button class="secondary" onclick="manageFronts()">+ Novo ambiente</button><button class="secondary" onclick="manageStages()">+ Nova etapa</button><button class="primary" onclick="openService()">+ Novo serviço</button></div></div>
+<div class="actions" id="serviceFilters" style="margin-bottom:12px;gap:7px;flex-wrap:wrap"></div><div class="panel tablewrap"><table><thead><tr><th>Serviço</th><th>Status</th><th>Avanço</th><th>Ações</th></tr></thead><tbody id="serviceRows"></tbody></table></div>
+</section>
+<section id="cronograma" class="hidden">
+<div class="sectionhead"><div><h2>Programação semanal</h2><div class="muted small">Cadastre aqui o que está previsto para cada semana. A programação fica preservada mesmo após o controle da execução.</div></div><button class="primary" onclick="openPlan()">+ Programar atividade</button></div>
+<div class="panel tablewrap"><table><thead><tr><th>Período</th><th>Frente</th><th>Atividade prevista</th><th>Responsável/equipe</th><th>Ações</th></tr></thead><tbody id="planRows"></tbody></table></div>
+</section>
+<section id="controle" class="hidden">
+<div class="sectionhead"><div><h2>Controle de execução semanal</h2><div class="muted small">Confira cada atividade programada e atualize o resultado da execução.</div></div></div>
+<div class="cards" id="executionMetrics"></div>
+<div class="panel tablewrap"><table><thead><tr><th>Período</th><th>Frente</th><th>Atividade programada</th><th>Situação da execução</th><th>Observações</th></tr></thead><tbody id="controlRows"></tbody></table></div>
+</section>
+<section id="materiais" class="hidden">
+<div class="sectionhead"><div><h2>Controle de materiais</h2><div class="muted small">Solicitado, recebido, utilizado e saldo</div></div><div class="actions"><button class="secondary" onclick="newMaterialList()">+ Nova lista semanal</button><button class="primary" onclick="openMaterial()">+ Novo material</button></div></div>
+<div class="panel tablewrap"><table><thead><tr><th>Material</th><th>Unidade</th><th>Solicitado</th><th>Recebido</th><th>Utilizado</th><th>Saldo recebido</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="materialRows"></tbody></table></div>
+</section>
+<section id="visitas" class="hidden">
+<div class="sectionhead"><div><h2>Diário de obra</h2><div class="muted small">Visitas, observações e decisões</div></div><button class="primary" onclick="openVisit()">+ Registrar visita</button></div>
+<div id="visitRows"></div>
+</section>
+<div class="foot">Protótipo local: os dados ficam salvos neste navegador/dispositivo. Use “Exportar backup” regularmente. A sincronização entre dispositivos será implementada com banco de dados em nuvem na próxima etapa.</div>
+</main></div>
+<div id="modal" class="modal hidden"><div class="modalbox"><div class="sectionhead"><h2 id="modalTitle">Cadastro</h2><button class="secondary" onclick="closeModal()">Fechar</button></div><div id="modalBody"></div></div></div>
+<script>
+const seedServices=[
+["Carceragem","Adequação das fundações dos pilares metálicos","Em andamento",0,"Adequar conforme orientação técnica registrada; validar solução antes da execução."],
+["Carceragem","Fabricação das tesouras metálicas","Concluído",100,"Todas as tesouras do telhado estão prontas."],
+["Carceragem","Fabricação dos pilares metálicos","Concluído",100,"Pilares fabricados; aguardam instalação."],
+["Carceragem","Instalação dos pilares metálicos","Não iniciado",0,"Depende da liberação/adequação das fundações."],
+["Carceragem","Montagem das tesouras metálicas","Não iniciado",0,"Após instalação dos pilares."],
+["Carceragem","Aquisição das telhas metálicas","Concluído",100,"Telhas adquiridas; entrega ainda não realizada."],
+["Carceragem","Recebimento das telhas metálicas","Aguardando material",0,"Acompanhar entrega."],
+["Carceragem","Instalação das telhas","Não iniciado",0,"Após estrutura liberada e telhas recebidas."],
+["Carceragem","Fabricação de grades/portas","Não iniciado",0,"Materiais parcialmente recebidos; fabricação pela equipe da obra."],
+["Carceragem","Fabricação de contenções","Não iniciado",0,"Materiais parcialmente recebidos; fabricação pela equipe da obra."],
+["Carceragem","Instalação de grades/portas e contenções","Não iniciado",0,"Execução pela equipe da obra."],
+["Carceragem","Estrutura da passarela aérea","Concluído",100,"Estrutura informada como pronta; instalação a confirmar."],
+["Escola/Galpão","Viga e pilares de reforço","Concluído",100,"Finalização informada em 17/12."],
+["Escola/Galpão","Platibandas","Em andamento",0,"Assentamento observado em 19/12; conclusão a confirmar."],
+["Escola/Galpão","Rebocos","Em andamento",0,"Continuidade registrada; quantidades a levantar."],
+["Escola/Galpão","Contenções","Não iniciado",0,"Levantamento detalhado pendente."],
+["Escola/Galpão","Acabamentos","Não iniciado",0,"Detalhar escopo."],
+["Escola/Galpão","Instalações elétricas","Não iniciado",0,"Detalhar escopo."],
+["Escola/Galpão","Pintura","Não iniciado",0,"Detalhar escopo."],
+["Escola/Galpão","Passeio externo","Não iniciado",0,"Programado; situação atual a confirmar."],
+["Módulo de Respeito","Cobertura do módulo","Concluído",100,"Telhado informado como pronto."],
+["Módulo de Respeito","Camas","Em andamento",0,"Execução em andamento conforme visita anterior."],
+["Módulo de Respeito","Escadas de acesso às camas","Não iniciado",0,"Concretagem programada."],
+["Módulo de Respeito","Estrutura metálica do corredor","Em andamento",0,"Aplicação de fundo anticorrosivo observada em 19/12."],
+["Módulo de Respeito","Grades/portas","Não iniciado",0,"Fabricação/instalação a organizar."],
+["Módulo de Respeito","Contenções","Não iniciado",0,"Fabricação/instalação a organizar."],
+["Módulo de Respeito","Pintura","Não iniciado",0,"Pendente."],
+["Módulo de Isolamento","Concretagem das camas","Programado",0,"Concretagem prevista para 20 a 27/12."],
+["Módulo de Isolamento","Hidráulica do sanitário","Não iniciado",0,"Finalização pendente."],
+["Módulo de Isolamento","Instalação das portas","Não iniciado",0,"Pendente."]
+];
+const seedMaterials=[
+["Serra mármore","un",1,1,0],["Vibrador de concreto","un",1,1,0],["Areia","m³",10,7,0],
+["Vergalhão 10 mm","un",60,60,0],["Vergalhão 5 mm","un",60,60,0],["Arame nº 18","kg",8,8,0],
+["Arame nº 12","kg",5,5,0],["Cobogó 40 x 40 cm","un",44,44,0],["Prego 17 x 27","kg",6,6,0],
+["Roda para carrinho de mão","un",3,3,0],["Cantoneira 1½ x ¼ – externa","un",33,0,0],["Ferro chato 1½ x ¼ – externo","un",11,0,0],
+["Chapa expandida ¼","un",20,0,0],["Cantoneira 2 x ¼","un",20,0,0],["Telha de zinco 1,70 m","un",25,0,0],
+["Telha de zinco 8,00 m","un",38,0,0],["Telha de zinco 9,00 m","un",4,0,0],["Cantoneira 1½ x ¼ – interna","un",30,0,0],
+["Ferro chato 1½ x ¼ – interno","un",17,0,0],["Disco de desbaste 7","un",5,0,0],["Disco flap 7","un",10,0,0]
+];
+function toggleTheme(){document.documentElement.classList.toggle("dark");let dark=document.documentElement.classList.contains("dark");localStorage.setItem("uppr_theme",dark?"dark":"light");document.getElementById("themeBtn").textContent=dark?"☀️ Modo claro":"🌙 Modo escuro"}
+document.documentElement.classList.add("dark");
+let activeServiceFront="Todas";
+let db=JSON.parse(localStorage.getItem("uppr_db")||"null")||{services:seedServices.map((x,i)=>({id:i+1,front:x[0],name:x[1],status:x[2],progress:x[3],notes:x[4]})),materials:seedMaterials.map((x,i)=>({id:i+1,name:x[0],unit:x[1],requested:x[2],received:x[3],used:x[4]})),plans:[{id:1,period:"20 a 27/12/2026",front:"Carceragem",task:"Adequar fundações; instalar pilares e montar tesouras após liberação",team:"Equipe da obra",status:"Programado"},{id:2,period:"20 a 27/12/2026",front:"Escola/Galpão",task:"Concretar pilares das platibandas; finalizar viga de reforço; reboco externo e passeio",team:"Equipe da obra",status:"Programado"},{id:3,period:"20 a 27/12/2026",front:"Módulo de Isolamento",task:"Concretagem das camas",team:"Equipe da obra",status:"Programado"},{id:4,period:"A partir de 24/12/2026",front:"Escola/Galpão",task:"Retirada gradual do escoramento, conforme orientação técnica",team:"Equipe da obra",status:"Programado"}],visits:[{id:1,date:"11/12/2026",notes:"Rebocos em continuidade; início das escavações das fundações dos pilares metálicos; início do último pilar de reforço; fabricação das tesouras."},{id:2,date:"17/12/2026",notes:"Camas do módulo e tesouras em execução; viga e pilar de reforço finalizados. Orientadas adequações das fundações, novas esperas e ancoragens."},{id:3,date:"19/12/2026",notes:"Fabricação das tesouras finalizada; platibanda e cobogós em execução; aplicação de fundo anticorrosivo na estrutura do corredor do Módulo de Respeito. Recebimentos conferidos conforme controle de materiais."}]};
+db.materials.forEach((m,i)=>{if(!m.week)m.week=i<10?"14 a 19/12/2026":"20 a 27/12/2026";});
+db.fronts=db.fronts||[...new Set([...db.services.map(s=>s.front),...db.plans.map(p=>p.front)].filter(Boolean))];
+db.evolution=db.evolution||[];
+db.stages=db.stages||["Preparação","Fundações","Estrutura","Alvenaria","Cobertura","Instalações","Acabamentos"]; 
+db.services.forEach(s=>{if(!s.stage)s.stage="Geral";});
+if(!db.stages.includes("Geral"))db.stages.unshift("Geral");
+function manageFronts(){show("Ambientes da obra",`<p class="muted small">Cadastre novos setores conforme a obra avançar. Os ambientes já utilizados não serão excluídos.</p><label>Nome do novo ambiente</label><input id="newFrontName" placeholder="Ex.: Administrativo"><div class="actions" style="margin-top:12px"><button class="primary" onclick="addFront()">Adicionar ambiente</button></div><hr><b>Ambientes cadastrados</b><div id="frontList" style="margin-top:10px">${db.fronts.map(f=>`<div class="frontitem">${esc(f)}</div>`).join("")}</div>`)}
+function addFront(){let name=document.getElementById("newFrontName").value.trim();if(!name)return alert("Informe o nome do ambiente.");if(db.fronts.some(f=>f.toLowerCase()===name.toLowerCase()))return alert("Esse ambiente já está cadastrado.");db.fronts.push(name);save();manageFronts()}
+function manageStages(){show("Etapas da obra",`<p class="muted small">Cadastre etapas reutilizáveis nos serviços de qualquer ambiente.</p><label>Nome da nova etapa</label><input id="newStageName" placeholder="Ex.: Impermeabilização"><div class="actions" style="margin-top:12px"><button class="primary" onclick="addStage()">Adicionar etapa</button></div><hr><b>Etapas cadastradas</b><div style="margin-top:10px">${db.stages.map(s=>`<div class="frontitem">${esc(s)}</div>`).join("")}</div>`)}
+function addStage(){let n=document.getElementById("newStageName").value.trim();if(!n)return alert("Informe a etapa.");if(db.stages.some(s=>s.toLowerCase()===n.toLowerCase()))return alert("Etapa já cadastrada.");db.stages.push(n);save();manageStages()}
+function newMaterialList(){let w=prompt("Nome/período da nova lista semanal (ex.: 28/12/2026 a 03/01/2027):");if(w===null)return;w=w.trim();if(!w)return alert("Informe o período da lista.");openMaterial({week:w})}
+
+function currentFrontProgress(front){let a=db.services.filter(s=>s.front===front);return a.length?Math.round(a.reduce((sum,s)=>sum+(Number(s.progress)||0),0)/a.length):0}
+function recordEvolution(){let date=new Date().toLocaleDateString("pt-BR");let note=prompt("Observação desta atualização (opcional):","");if(note===null)return;let values={};db.fronts.forEach(f=>values[f]=currentFrontProgress(f));db.evolution.push({id:Date.now(),date,values,note});save();document.getElementById("evoFront").value=document.getElementById("evoFront").value||db.fronts[0]||"";renderEvolution()}
+function renderEvolution(){let sel=document.getElementById("evoFront");if(!sel)return;let fronts=db.fronts;let current=sel.value;sel.innerHTML=fronts.map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join("");if(fronts.includes(current))sel.value=current;let front=sel.value;let records=db.evolution.filter(r=>r.values&&r.values[front]!==undefined);let chart=document.getElementById("evoChart"),cursor=document.getElementById("evoCursor");if(!records.length){chart.innerHTML='<div class="evoempty">Ainda não há pontos históricos para este ambiente. Atualize os percentuais dos serviços e clique em <b>Registrar evolução</b> após a visita.</div>';cursor.max=0;cursor.value=0;document.getElementById("evoDetail").textContent="Nenhum registro histórico.";return}
+let W=720,H=260,L=48,R=18,T=18,B=48,iw=W-L-R,ih=H-T-B;let x=i=>L+(records.length===1?iw/2:i*iw/(records.length-1));let y=v=>T+(100-v)*ih/100;
+let grid=[0,25,50,75,100].map(v=>`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="currentColor" opacity=".15" stroke-dasharray="4 4"/><text x="${L-9}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="currentColor">${v}%</text>`).join("");
+let pts=records.map((r,i)=>`${x(i)},${y(r.values[front])}`).join(" ");
+let dots=records.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r.values[front])}" r="5" fill="#16a36a" stroke="white" stroke-width="2"><title>${esc(r.date)}: ${r.values[front]}%</title></circle><text x="${x(i)}" y="${H-22}" text-anchor="middle" font-size="10" fill="currentColor">${esc(r.date)}</text>`).join("");
+chart.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Curva de evolução física percentual">${grid}<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B+5}" stroke="currentColor" opacity=".5"/><line x1="${L}" y1="${H-B+5}" x2="${W-R}" y2="${H-B+5}" stroke="currentColor" opacity=".5"/><polyline points="${pts}" fill="none" stroke="#16a36a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}<line id="evoGuide" x1="${x(records.length-1)}" y1="${T}" x2="${x(records.length-1)}" y2="${H-B}" stroke="#e0a12b" stroke-dasharray="4 4" stroke-width="2"/></svg>`;
+cursor.max=records.length-1;cursor.value=records.length-1;inspectEvolution(cursor.value)}
+function inspectEvolution(index){let front=document.getElementById("evoFront")?.value;let records=db.evolution.filter(r=>r.values&&r.values[front]!==undefined);if(!records.length)return;let i=Math.max(0,Math.min(records.length-1,Number(index)||0)),r=records[i];document.getElementById("evoDetail").innerHTML=`<b>${esc(r.date)}</b> · Avanço físico: <b>${r.values[front]}%</b>${r.note?`<div class="muted small">${esc(r.note)}</div>`:""}`;let guide=document.getElementById("evoGuide");if(guide){let W=720,L=48,R=18,x=L+(records.length===1?(W-L-R)/2:i*(W-L-R)/(records.length-1));guide.setAttribute("x1",x);guide.setAttribute("x2",x)}}
+function save(){localStorage.setItem("uppr_db",JSON.stringify(db));render()}
+function statusClass(s){return s==="Concluído"||s==="Recebido"?"ok":s==="Em andamento"||s==="Parcial"||s==="Aguardando material"?"partial":s==="Programado"?"info":"pending"}
+function pill(s){return `<span class="pill ${statusClass(s)}">${s}</span>`}
+function render(){
+document.getElementById("mTotal").textContent=db.services.length;
+document.getElementById("mDone").textContent=db.services.filter(x=>x.status==="Concluído").length;
+document.getElementById("mDoing").textContent=db.services.filter(x=>x.status==="Em andamento").length;
+document.getElementById("mMat").textContent=db.materials.filter(x=>x.received<x.requested).length;
+let wp=db.plans.length,wd=db.plans.filter(x=>x.executionStatus==="Executada").length,wpart=db.plans.filter(x=>x.executionStatus==="Parcialmente executada").length,wno=db.plans.filter(x=>x.executionStatus==="Não executada").length,wpend=wp-wd-wpart-wno;
+let pct=wp?Math.round(wd/wp*100):0;
+document.getElementById("weeklyMetrics").innerHTML=[["Previstas",wp,"info"],["Executadas",wd,"ok"],["Parciais",wpart,"partial"],["Pendentes / não executadas",wpend+wno,"pending"]].map(([l,n,c])=>`<div class="card"><div class="muted">${l}</div><div class="metric">${n}</div><span class="pill ${c}">${l==="Executadas"?(wp?Math.round(wd/wp*100):0)+"% do total":l==="Parciais"?"Em andamento":l==="Previstas"?"No planejamento":"Atenção"}</span></div>`).join("");
+document.getElementById("weeklyProgress").style.width=pct+"%";
+document.getElementById("weeklyCaption").textContent=wp?`${wd} de ${wp} atividades concluídas integralmente (${pct}%). ${wpart} parcialmente executadas, ${wpend} pendentes e ${wno} não executadas.`:"Cadastre atividades na Programação semanal para acompanhar o planejado x executado.";
+
+let fronts=db.fronts;
+document.getElementById("frontSummary").innerHTML=fronts.map(f=>{let a=db.services.filter(x=>x.front===f),avg=a.length?Math.round(a.reduce((s,x)=>s+(+x.progress||0),0)/a.length):0;return `<div style="margin:14px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(f)}</b><b>${avg}%</b></div><div class="bar"><span style="width:${avg}%"></span></div><div class="muted small">${a.filter(x=>x.status==="Concluído").length} de ${a.length} serviços concluídos</div></div>`}).join("");
+let statusGroups=[["Concluído","green"],["Em andamento","yellow"],["Programado","gray"],["Aguardando material","red"],["Não iniciado","gray"],["Outros","gray"]];
+let statusCounts=statusGroups.map(([label,color])=>({label,color,count:label==="Outros"?db.services.filter(x=>!statusGroups.slice(0,-1).some(g=>g[0]===x.status)).length:db.services.filter(x=>x.status===label).length})).filter(x=>x.count);
+let statusTotal=Math.max(1,db.services.length);
+document.getElementById("statusChart").innerHTML=statusCounts.map(x=>`<div class="chartrow"><span>${x.label}</span><div class="charttrack"><div class="chartfill ${x.color}" style="width:${x.count/statusTotal*100}%"></div></div><b>${x.count}</b></div>`).join("")||'<span class="muted">Sem serviços cadastrados.</span>';
+let matReceived=db.materials.filter(x=>x.received>=x.requested).length,matPartial=db.materials.filter(x=>x.received>0&&x.received<x.requested).length,matPending=db.materials.filter(x=>x.received===0&&x.requested>0).length,matTotal=Math.max(1,db.materials.length);
+document.getElementById("materialChart").innerHTML=[["Recebidos",matReceived,"green"],["Parciais",matPartial,"yellow"],["Pendentes",matPending,"red"]].map(([label,count,color])=>`<div class="chartrow"><span>${label}</span><div class="charttrack"><div class="chartfill ${color}" style="width:${count/matTotal*100}%"></div></div><b>${count}</b></div>`).join("")+`<div class="muted small">${db.materials.length} itens cadastrados</div>`;
+document.getElementById("visitChart").innerHTML=db.visits.slice().reverse().map(v=>`<div class="visitline"><span class="visitdot"></span><div><b>${esc(v.date)}</b><div class="muted small">${esc((v.notes||"").slice(0,150))}${(v.notes||"").length>150?"…":""}</div></div></div>`).join("")||'<span class="muted">Nenhuma visita registrada.</span>';
+let serviceFronts=["Todas",...db.fronts];
+document.getElementById("serviceFilters").innerHTML=serviceFronts.map(f=>`<button class="${activeServiceFront===f?"primary":"secondary"}" onclick="setServiceFront('${esc(f)}')">${esc(f)}</button>`).join("");
+let visibleServices=activeServiceFront==="Todas"?db.services:db.services.filter(x=>x.front===activeServiceFront);
+document.getElementById("serviceRows").innerHTML=visibleServices.map(x=>`<tr><td><b>${esc(x.name)}</b><div class="muted small">Etapa: ${esc(x.stage||"Geral")}</div><div class="muted small">${esc(x.notes||"")}</div></td><td>${pill(x.status)}</td><td>${x.progress||0}%</td><td><button class="secondary" onclick="editService(${x.id})">Editar</button></td></tr>`).join("");
+let planPeriods=[...new Set(db.plans.map(x=>(x.period||"Período não informado").trim()))];
+document.getElementById("planRows").innerHTML=planPeriods.map(period=>{let items=db.plans.filter(x=>(x.period||"Período não informado").trim()===period);return `<tr class="period-group"><td colspan="5"><div class="period-title"><span>▣ ${esc(period)}</span><span class="period-count">${items.length} atividade(s) programada(s)</span></div></td></tr>`+items.map(x=>`<tr class="period-item"><td>${esc(x.period)}</td><td>${esc(x.front)}</td><td><b>${esc(x.task)}</b></td><td>${esc(x.team||"—")}</td><td><button class="secondary" onclick="editPlan(${x.id})">Editar programação</button></td></tr>`).join("")}).join("")||'<tr><td colspan="5" class="empty">Nenhuma atividade programada.</td></tr>';
+let execDone=db.plans.filter(x=>(x.executionStatus||"Pendente")==="Executada").length,execPartial=db.plans.filter(x=>x.executionStatus==="Parcialmente executada").length,execPending=db.plans.filter(x=>(x.executionStatus||"Pendente")==="Pendente").length,execNo=db.plans.filter(x=>x.executionStatus==="Não executada").length;
+document.getElementById("executionMetrics").innerHTML=[["Programadas",db.plans.length],["Executadas",execDone],["Parciais",execPartial],["Não executadas / pendentes",execNo+execPending]].map(([l,n])=>`<div class="card"><div class="muted">${l}</div><div class="metric">${n}</div></div>`).join("");
+let controlPeriods=[...new Set(db.plans.map(x=>(x.period||"Período não informado").trim()))];
+document.getElementById("controlRows").innerHTML=controlPeriods.map(period=>{let items=db.plans.filter(x=>(x.period||"Período não informado").trim()===period);let done=items.filter(x=>x.executionStatus==="Executada").length,partial=items.filter(x=>x.executionStatus==="Parcialmente executada").length;return `<tr class="period-group"><td colspan="5"><div class="period-title"><span>▣ ${esc(period)}</span><span class="period-count">${items.length} atividade(s) · ${done} concluída(s) · ${partial} parcial(is)</span></div></td></tr>`+items.map(x=>`<tr class="period-item"><td>${esc(x.period)}</td><td>${esc(x.front)}</td><td><b>${esc(x.task)}</b><div class="muted small">${esc(x.team||"")}</div></td><td><div class="exec-actions">${[["Executada","sel-done","✓ Executada"],["Parcialmente executada","sel-partial","◐ Parcial"],["Não executada","sel-no","✕ Não executada"],["Pendente","sel-pending","○ Pendente"]].map(([v,cl,txt])=>`<button class="${(x.executionStatus||"Pendente")===v?cl:""}" onclick="setPlanExecution(${x.id},'${v}')">${txt}</button>`).join("")}</div></td><td><textarea rows="2" placeholder="Registrar observações..." onchange="setPlanNote(${x.id},this.value)">${esc(x.executionNote||"")}</textarea></td></tr>`).join("")}).join("")||'<tr><td colspan="5" class="empty">Cadastre atividades na aba Programação semanal para iniciar o controle.</td></tr>';
+let weeks=[...new Set(db.materials.map(x=>x.week||"Semana não informada"))];
+document.getElementById("materialRows").innerHTML=weeks.map(w=>{let items=db.materials.filter(x=>(x.week||"Semana não informada")===w);return `<tr class="weekhead"><td colspan="8"><b>📅 Semana: ${esc(w)}</b> <span class="muted small">(${items.length} materiais)</span></td></tr>`+items.map(x=>{let bal=x.received-x.used,pend=Math.max(0,x.requested-x.received),st=x.received>=x.requested?"Recebido":x.received>0?"Parcial":"Pendente";return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.unit)}</td><td>${x.requested}</td><td>${x.received}</td><td>${x.used}</td><td>${bal}</td><td>${pill(st)}${pend?`<div class="small muted">Faltam ${pend}</div>`:""}</td><td><label class="receivecheck"><input type="checkbox" ${x.requested>0&&x.received>=x.requested?"checked":""} onchange="setMaterialReceived(${x.id},this.checked)"> Recebido</label><button class="secondary" onclick="editMaterial(${x.id})">Editar</button></td></tr>`}).join("")}).join("");
+document.getElementById("visitRows").innerHTML=db.visits.slice().reverse().map(x=>`<div class="panel" style="margin-bottom:10px"><b>Visita de ${esc(x.date)}</b><p>${esc(x.notes)}</p><button class="secondary" onclick="editVisit(${x.id})">Editar</button></div>`).join("");
+}
+function setServiceFront(front){activeServiceFront=front;render()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.getElementById("themeBtn").textContent=document.documentElement.classList.contains("dark")?"☀️ Modo claro":"🌙 Modo escuro";
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));b.classList.add("active");document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById(b.dataset.page).classList.remove("hidden")});
+function show(title,body){document.getElementById("modalTitle").textContent=title;document.getElementById("modalBody").innerHTML=body;document.getElementById("modal").classList.remove("hidden")}
+function closeModal(){document.getElementById("modal").classList.add("hidden")}
+function openService(x={}){show(x.id?"Editar serviço":"Novo serviço",`<label>Ambiente / módulo</label><select id="sf">${db.fronts.map(v=>`<option ${x.front===v?"selected":""}>${esc(v)}</option>`).join("")}</select><label>Etapa</label><select id="sstage">${db.stages.map(v=>`<option ${x.stage===v?"selected":""}>${esc(v)}</option>`).join("")}</select><label>Nome do serviço</label><input id="sn" value="${esc(x.name||"")}"><div class="formgrid"><div><label>Status</label><select id="ss">${["Não iniciado","Programado","Em andamento","Aguardando material","Concluído"].map(v=>`<option ${x.status===v?"selected":""}>${v}</option>`).join("")}</select></div><div><label>Avanço (%)</label><input id="sp" type="number" min="0" max="100" value="${x.progress??0}"></div></div><label>Observações</label><textarea id="snote">${esc(x.notes||"")}</textarea><div class="actions" style="margin-top:14px"><button class="primary" onclick="saveService(${x.id||0})">Salvar</button>${x.id?`<button class="danger" onclick="deleteItem('services',${x.id})">Excluir</button>`:""}</div>`)}
+function saveService(id){let o={id:id||Date.now(),front:sf.value,stage:sstage.value,name:sn.value.trim(),status:ss.value,progress:Math.max(0,Math.min(100,+sp.value||0)),notes:snote.value};if(!o.name)return alert("Informe o serviço.");let i=db.services.findIndex(x=>x.id===id);i<0?db.services.push(o):db.services[i]=o;closeModal();save()}
+function editService(id){openService(db.services.find(x=>x.id===id))}
+function openMaterial(x={}){show(x.id?"Atualizar material":"Novo material",`<label>Semana da lista</label><input id="mw" placeholder="Ex.: 20 a 27/12/2026" value="${esc(x.week||"20 a 27/12/2026")}"><label>Material</label><input id="mn" value="${esc(x.name||"")}"><div class="formgrid"><div><label>Unidade</label><input id="mu" value="${esc(x.unit||"un")}"></div><div><label>Quantidade solicitada</label><input id="mr" type="number" min="0" step="0.01" value="${x.requested??0}"></div><div><label>Quantidade recebida</label><input id="mrec" type="number" min="0" step="0.01" value="${x.received??0}"></div><div><label>Quantidade utilizada</label><input id="mused" type="number" min="0" step="0.01" value="${x.used??0}"></div></div><p class="muted small">Para recebimento parcial, informe a quantidade efetivamente recebida. O status será atualizado automaticamente.</p><div class="actions" style="margin-top:14px"><button class="primary" onclick="saveMaterial(${x.id||0})">Salvar</button>${x.id?`<button class="danger" onclick="deleteItem('materials',${x.id})">Excluir</button>`:""}</div>`)}
+function saveMaterial(id){let o={id:id||Date.now(),week:mw.value.trim()||"Semana não informada",name:mn.value.trim(),unit:mu.value,requested:+mr.value||0,received:+mrec.value||0,used:+mused.value||0};if(!o.name)return alert("Informe o material.");let i=db.materials.findIndex(x=>x.id===id);i<0?db.materials.push(o):db.materials[i]=o;closeModal();save()}
+function setMaterialReceived(id,checked){let x=db.materials.find(m=>m.id===id);if(!x)return;x.received=checked?x.requested:0;save()}
+function editMaterial(id){openMaterial(db.materials.find(x=>x.id===id))}
+function openPlan(x={}){show(x.id?"Editar planejamento":"Nova atividade",`<label>Período</label><input id="pp" placeholder="Ex.: 28/12 a 03/01" value="${esc(x.period||"")}"><label>Frente</label><select id="pf">${[...db.fronts,"Geral"].map(v=>`<option ${x.front===v?"selected":""}>${esc(v)}</option>`).join("")}</select><label>Atividade</label><textarea id="pt">${esc(x.task||"")}</textarea><label>Equipe / responsável</label><input id="pe" value="${esc(x.team||"")}"><div class="actions" style="margin-top:14px"><button class="primary" onclick="savePlan(${x.id||0})">Salvar</button>${x.id?`<button class="danger" onclick="deleteItem('plans',${x.id})">Excluir</button>`:""}</div>`)}
+function xStatusForPlan(id){let old=db.plans.find(p=>p.id===id);return old?.status||"Programado"}
+function savePlan(id){let o={id:id||Date.now(),period:pp.value,front:pf.value,task:pt.value,team:pe.value,status:xStatusForPlan(id)};if(!o.task.trim())return alert("Informe a atividade.");let i=db.plans.findIndex(x=>x.id===id);i<0?db.plans.push(o):db.plans[i]=o;closeModal();save()}
+function editPlan(id){openPlan(db.plans.find(x=>x.id===id))}
+function setPlanExecution(id,status){let x=db.plans.find(p=>p.id===id);if(!x)return;x.executionStatus=status;save()}
+function setPlanNote(id,note){let x=db.plans.find(p=>p.id===id);if(!x)return;x.executionNote=note;localStorage.setItem("uppr_db",JSON.stringify(db))}
+function openVisit(x={}){show(x.id?"Editar visita":"Registrar visita",`<label>Data</label><input id="vd" placeholder="DD/MM/AAAA" value="${esc(x.date||"")}"><label>Observações e serviços observados</label><textarea id="vn" rows="6">${esc(x.notes||"")}</textarea><div class="actions" style="margin-top:14px"><button class="primary" onclick="saveVisit(${x.id||0})">Salvar</button>${x.id?`<button class="danger" onclick="deleteItem('visits',${x.id})">Excluir</button>`:""}</div>`)}
+function saveVisit(id){let o={id:id||Date.now(),date:vd.value,notes:vn.value};let i=db.visits.findIndex(x=>x.id===id);i<0?db.visits.push(o):db.visits[i]=o;closeModal();save()}
+function editVisit(id){openVisit(db.visits.find(x=>x.id===id))}
+function deleteItem(key,id){if(!confirm("Excluir este registro?"))return;db[key]=db[key].filter(x=>x.id!==id);closeModal();save()}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup_gestao_uppr.json";a.click();URL.revokeObjectURL(a.href)}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.services||!d.materials||!d.plans||!d.visits)throw Error();db=d;save();alert("Backup restaurado.")}catch(_){alert("Arquivo de backup inválido.")}};r.readAsText(f)}
+render();
+</script>
+</body>
+</html>
