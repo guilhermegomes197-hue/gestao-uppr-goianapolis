@@ -151,8 +151,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div class="panel tablewrap"><table><thead><tr><th>Período</th><th>Frente</th><th>Atividade programada</th><th>Situação da execução</th><th>Observações</th></tr></thead><tbody id="controlRows"></tbody></table></div>
 </section>
 <section id="materiais" class="hidden">
-<div class="sectionhead"><div><h2>Controle de materiais</h2><div class="muted small">Solicitado, recebido, utilizado e saldo</div></div><div class="actions"><button class="secondary" onclick="newMaterialList()">+ Nova lista semanal</button><button class="secondary" onclick="printMaterials()">Imprimir lista</button><button class="primary" onclick="openMaterial()">+ Novo material</button></div></div>
-<div class="panel tablewrap"><table><thead><tr><th>Material</th><th>Unidade</th><th>Solicitado</th><th>Recebido</th><th>Utilizado</th><th>Saldo recebido</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="materialRows"></tbody></table></div>
+<div class="sectionhead"><div><h2>Controle de materiais</h2><div class="muted small">Solicitado, recebido e observações por material</div></div><div class="actions"><button class="secondary" onclick="newMaterialList()">+ Nova lista semanal</button><button class="secondary" onclick="printMaterials()">Imprimir lista</button><button class="primary" onclick="openMaterial()">+ Novo material</button></div></div>
+<div class="panel tablewrap"><table><thead><tr><th>Material</th><th>Unidade</th><th>Solicitado</th><th>Recebido</th><th>Observações</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="materialRows"></tbody></table></div>
 </section>
 <section id="visitas" class="hidden">
 <div class="sectionhead"><div><h2>Diário de obra</h2><div class="muted small">Visitas, observações e decisões</div></div><button class="primary" onclick="openVisit()">+ Registrar visita</button></div>
@@ -270,7 +270,7 @@ document.getElementById("executionMetrics").innerHTML=[["Programadas",db.plans.l
 let controlPeriods=[...new Set(db.plans.map(x=>(x.period||"Período não informado").trim()))];
 document.getElementById("controlRows").innerHTML=controlPeriods.map(period=>{let items=db.plans.filter(x=>(x.period||"Período não informado").trim()===period);let done=items.filter(x=>x.executionStatus==="Executada").length,partial=items.filter(x=>x.executionStatus==="Parcialmente executada").length;return `<tr class="period-group"><td colspan="5"><div class="period-title"><span>▣ ${esc(period)}</span><span class="period-count">${items.length} atividade(s) · ${done} concluída(s) · ${partial} parcial(is)</span></div></td></tr>`+items.map(x=>`<tr class="period-item"><td>${esc(x.period)}</td><td>${esc(x.front)}</td><td><b>${esc(x.task)}</b><div class="muted small">${esc(x.team||"")}</div></td><td><div class="exec-actions">${[["Executada","sel-done","✓ Executada"],["Parcialmente executada","sel-partial","◐ Parcial"],["Não executada","sel-no","✕ Não executada"],["Pendente","sel-pending","○ Pendente"]].map(([v,cl,txt])=>`<button class="${(x.executionStatus||"Pendente")===v?cl:""}" onclick="setPlanExecution(${x.id},'${v}')">${txt}</button>`).join("")}</div></td><td><textarea rows="2" placeholder="Registrar observações..." onchange="setPlanNote(${x.id},this.value)">${esc(x.executionNote||"")}</textarea></td></tr>`).join("")}).join("")||'<tr><td colspan="5" class="empty">Cadastre atividades na aba Programação semanal para iniciar o controle.</td></tr>';
 let weeks=[...new Set(db.materials.map(x=>x.week||"Semana não informada"))];
-document.getElementById("materialRows").innerHTML=weeks.map(w=>{let items=db.materials.filter(x=>(x.week||"Semana não informada")===w);return `<tr class="weekhead"><td colspan="8"><b>📅 Semana: ${esc(w)}</b> <span class="muted small">(${items.length} materiais)</span></td></tr>`+items.map(x=>{let bal=x.received-x.used,pend=Math.max(0,x.requested-x.received),st=x.received>=x.requested?"Recebido":x.received>0?"Parcial":"Pendente";return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.unit)}</td><td>${x.requested}</td><td>${x.received}</td><td>${x.used}</td><td>${bal}</td><td>${pill(st)}${pend?`<div class="small muted">Faltam ${pend}</div>`:""}</td><td><label class="receivecheck"><input type="checkbox" ${x.requested>0&&x.received>=x.requested?"checked":""} onchange="setMaterialReceived(${x.id},this.checked)"> Recebido</label><button class="secondary" onclick="editMaterial(${x.id})">Editar</button></td></tr>`}).join("")}).join("");
+document.getElementById("materialRows").innerHTML=weeks.map(w=>{let items=db.materials.filter(x=>(x.week||"Semana não informada")===w);return `<tr class="weekhead"><td colspan="7"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span><b>📅 Semana: ${esc(w)}</b> <span class="muted small">(${items.length} materiais)</span></span><button class="primary" onclick="printMaterials(${JSON.stringify(w).replaceAll("\"","&quot;")})">🖨 Imprimir esta semana</button></div></td></tr>`+items.map(x=>{let pend=Math.max(0,x.requested-x.received),st=x.received>=x.requested?"Recebido":x.received>0?"Parcial":"Pendente";return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.unit)}</td><td>${x.requested}</td><td>${x.received}</td><td><textarea rows="2" class="material-note" placeholder="Observações..." onchange="setMaterialNote(${x.id},this.value)">${esc(x.observations||"")}</textarea></td><td>${pill(st)}${pend?`<div class="small muted">Faltam ${pend}</div>`:""}</td><td><label class="receivecheck"><input type="checkbox" ${x.requested>0&&x.received>=x.requested?"checked":""} onchange="setMaterialReceived(${x.id},this.checked)"> Recebido</label><button class="secondary" onclick="editMaterial(${x.id})">Editar</button></td></tr>`}).join("")}).join("");
 document.getElementById("visitRows").innerHTML=db.visits.slice().reverse().map(x=>`<div class="panel" style="margin-bottom:10px"><b>Visita de ${esc(x.date)}</b><p>${esc(x.notes)}</p>${(x.photos||[]).length?`<div class="visitphotos">${x.photos.map(ph=>`<figure><img src="${esc(ph.url)}"><figcaption>${esc(ph.caption||"")}</figcaption></figure>`).join("")}</div>`:""}<div class="actions"><button class="secondary" onclick="editVisit(${x.id})">Editar</button><button class="primary" onclick="printVisit(${x.id})">Imprimir relatório</button></div></div>`).join("");
 }
 function setServiceFront(front){activeServiceFront=front;render()}
@@ -282,9 +282,10 @@ function closeModal(){document.getElementById("modal").classList.add("hidden")}
 function openService(x={}){show(x.id?"Editar serviço":"Novo serviço",`<label>Ambiente / módulo</label><select id="sf">${db.fronts.map(v=>`<option ${x.front===v?"selected":""}>${esc(v)}</option>`).join("")}</select><label>Etapa</label><select id="sstage">${db.stages.map(v=>`<option ${x.stage===v?"selected":""}>${esc(v)}</option>`).join("")}</select><label>Nome do serviço</label><input id="sn" value="${esc(x.name||"")}"><div class="formgrid"><div><label>Status</label><select id="ss">${["Não iniciado","Programado","Em andamento","Aguardando material","Concluído"].map(v=>`<option ${x.status===v?"selected":""}>${v}</option>`).join("")}</select></div><div><label>Avanço (%)</label><input id="sp" type="number" min="0" max="100" value="${x.progress??0}"></div></div><label>Observações</label><textarea id="snote">${esc(x.notes||"")}</textarea><div class="actions" style="margin-top:14px"><button class="primary" onclick="saveService(${x.id||0})">Salvar</button>${x.id?`<button class="danger" onclick="deleteItem('services',${x.id})">Excluir</button>`:""}</div>`)}
 function saveService(id){let o={id:id||Date.now(),front:sf.value,stage:sstage.value,name:sn.value.trim(),status:ss.value,progress:Math.max(0,Math.min(100,+sp.value||0)),notes:snote.value};if(!o.name)return alert("Informe o serviço.");let i=db.services.findIndex(x=>x.id===id);i<0?db.services.push(o):db.services[i]=o;closeModal();save()}
 function editService(id){openService(db.services.find(x=>x.id===id))}
-function openMaterial(x={}){show(x.id?"Atualizar material":"Novo material",`<label>Semana da lista</label><input id="mw" placeholder="Ex.: 20 a 27/12/2026" value="${esc(x.week||"20 a 27/12/2026")}"><label>Material</label><input id="mn" value="${esc(x.name||"")}"><div class="formgrid"><div><label>Unidade</label><input id="mu" value="${esc(x.unit||"un")}"></div><div><label>Quantidade solicitada</label><input id="mr" type="number" min="0" step="0.01" value="${x.requested??0}"></div><div><label>Quantidade recebida</label><input id="mrec" type="number" min="0" step="0.01" value="${x.received??0}"></div><div><label>Quantidade utilizada</label><input id="mused" type="number" min="0" step="0.01" value="${x.used??0}"></div></div><p class="muted small">Para recebimento parcial, informe a quantidade efetivamente recebida. O status será atualizado automaticamente.</p><div class="actions" style="margin-top:14px"><button class="primary" onclick="saveMaterial(${x.id||0})">Salvar</button>${x.id?`<button class="danger" onclick="deleteItem('materials',${x.id})">Excluir</button>`:""}</div>`)}
-function saveMaterial(id){let o={id:id||Date.now(),week:mw.value.trim()||"Semana não informada",name:mn.value.trim(),unit:mu.value,requested:+mr.value||0,received:+mrec.value||0,used:+mused.value||0};if(!o.name)return alert("Informe o material.");let i=db.materials.findIndex(x=>x.id===id);i<0?db.materials.push(o):db.materials[i]=o;closeModal();save()}
+function openMaterial(x={}){show(x.id?"Atualizar material":"Novo material",`<label>Semana da lista</label><input id="mw" placeholder="Ex.: 20 a 27/12/2026" value="${esc(x.week||"20 a 27/12/2026")}"><label>Material</label><input id="mn" value="${esc(x.name||"")}"><div class="formgrid"><div><label>Unidade</label><input id="mu" value="${esc(x.unit||"un")}"></div><div><label>Quantidade solicitada</label><input id="mr" type="number" min="0" step="0.01" value="${x.requested??0}"></div><div><label>Quantidade recebida</label><input id="mrec" type="number" min="0" step="0.01" value="${x.received??0}"></div></div><label>Observações</label><textarea id="mobs" rows="3" placeholder="Informações adicionais sobre este material...">${esc(x.observations||"")}</textarea><p class="muted small">O status será atualizado automaticamente conforme a quantidade recebida.</p><div class="actions" style="margin-top:14px"><button class="primary" onclick="saveMaterial(${x.id||0})">Salvar</button>${x.id?`<button class="danger" onclick="deleteItem('materials',${x.id})">Excluir</button>`:""}</div>`)}
+function saveMaterial(id){let old=db.materials.find(x=>x.id===id)||{};let o={...old,id:id||Date.now(),week:mw.value.trim()||"Semana não informada",name:mn.value.trim(),unit:mu.value,requested:+mr.value||0,received:+mrec.value||0,observations:document.getElementById("mobs").value.trim()};if(!o.name)return alert("Informe o material.");let i=db.materials.findIndex(x=>x.id===id);i<0?db.materials.push(o):db.materials[i]=o;closeModal();save()}
 function setMaterialReceived(id,checked){let x=db.materials.find(m=>m.id===id);if(!x)return;x.received=checked?x.requested:0;save()}
+function setMaterialNote(id,note){let x=db.materials.find(m=>m.id===id);if(!x)return;x.observations=note;save()}
 function editMaterial(id){openMaterial(db.materials.find(x=>x.id===id))}
 function openPlan(x={}){show(x.id?"Editar planejamento":"Nova atividade",`<label>Período</label><input id="pp" placeholder="Ex.: 28/12 a 03/01" value="${esc(x.period||"")}"><label>Frente</label><select id="pf">${[...db.fronts,"Geral"].map(v=>`<option ${x.front===v?"selected":""}>${esc(v)}</option>`).join("")}</select><label>Atividade</label><textarea id="pt">${esc(x.task||"")}</textarea><label>Equipe / responsável</label><input id="pe" value="${esc(x.team||"")}"><div class="actions" style="margin-top:14px"><button class="primary" onclick="savePlan(${x.id||0})">Salvar</button>${x.id?`<button class="danger" onclick="deleteItem('plans',${x.id})">Excluir</button>`:""}</div>`)}
 function xStatusForPlan(id){let old=db.plans.find(p=>p.id===id);return old?.status||"Programado"}
@@ -292,32 +293,123 @@ function savePlan(id){let o={id:id||Date.now(),period:pp.value,front:pf.value,ta
 function editPlan(id){openPlan(db.plans.find(x=>x.id===id))}
 function setPlanExecution(id,status){let x=db.plans.find(p=>p.id===id);if(!x)return;x.executionStatus=status;save()}
 function setPlanNote(id,note){let x=db.plans.find(p=>p.id===id);if(!x)return;x.executionNote=note;localStorage.setItem("uppr_db",JSON.stringify(db))}
-function openVisit(x={}){show(x.id?"Editar visita":"Registrar visita",`<label>Data</label><input id="vd" placeholder="DD/MM/AAAA" value="${esc(x.date||new Date().toLocaleDateString("pt-BR"))}"><label>Observações e serviços observados</label><textarea id="vn" rows="6">${esc(x.notes||"")}</textarea><label>Fotografias (até 8 por registro; JPEG, PNG ou WebP; até 10 MB cada)</label><input id="vphotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><div class="muted small">As fotos serão enviadas ao Supabase ao salvar.</div>${(x.photos||[]).length?`<div class="visitphotos">${x.photos.map((ph,i)=>`<figure><img src="${esc(ph.url)}"><figcaption>${esc(ph.caption||"")} <button type="button" class="danger" onclick="removeVisitPhoto(${x.id},${i})">Remover</button></figcaption></figure>`).join("")}</div>`:""}<div class="actions" style="margin-top:14px"><button class="primary" id="saveVisitBtn" onclick="saveVisit(${x.id||0})">Salvar</button>${x.id?`<button class="danger" onclick="deleteItem('visits',${x.id})">Excluir</button>`:""}</div>`)}
-async function saveVisit(id){const btn=document.getElementById("saveVisitBtn");if(btn){btn.disabled=true;btn.textContent="Salvando…";}try{const old=db.visits.find(v=>v.id===id)||{};const files=[...(document.getElementById("vphotos")?.files||[])];const photos=[...(old.photos||[])];if(photos.length+files.length>8)throw new Error("O limite é de 8 fotos por registro.");for(const file of files){if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Use imagens JPEG, PNG ou WebP.");if(file.size>10*1024*1024)throw new Error("Cada foto deve ter no máximo 10 MB.");const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=`diario/${Date.now()}-${Math.random().toString(36).slice(2,8)}-${clean}`;const {data:up,error}=await supabaseClient.storage.from("diario-fotos").upload(path,file,{contentType:file.type,upsert:false});if(error)throw new Error("Falha ao enviar foto: "+error.message);const {data:pub}=supabaseClient.storage.from("diario-fotos").getPublicUrl(up.path);photos.push({url:pub.publicUrl,path:up.path,caption:prompt("Legenda da foto:",file.name)||file.name});}const o={id:id||Date.now(),date:document.getElementById("vd").value,notes:document.getElementById("vn").value,photos};if(!o.date.trim())throw new Error("Informe a data.");if(!o.notes.trim())throw new Error("Informe os serviços observados.");const i=db.visits.findIndex(v=>v.id===id);if(i<0)db.visits.push(o);else db.visits[i]=o;closeModal();await save();}catch(e){console.error(e);alert("Não foi possível salvar o diário.\n\n"+(e.message||e)+"\n\nO formulário continua aberto para nova tentativa.");}finally{if(btn&&btn.isConnected){btn.disabled=false;btn.textContent="Salvar";}}}
+function openVisit(x={}){
+ const photos=x.photos||[];
+ show(x.id?"Editar RDO":"Registrar RDO",`
+ <div class="grid2">
+ <div><label>Número do relatório</label><input id="vrn" value="${esc(x.reportNo||"")}" placeholder="Ex.: 01"></div>
+ <div><label>Data do relatório</label><input id="vd" placeholder="DD/MM/AAAA" value="${esc(x.date||new Date().toLocaleDateString("pt-BR"))}"></div>
+ </div>
+ <label>Contrato</label><input id="vcontract" value="${esc(x.contract||"")}" placeholder="Número/identificação do contrato">
+ <label>Responsável técnico / fiscalização</label><input id="vresponsible" value="${esc(x.responsible||"")}" placeholder="Nome do responsável">
+ <label>Local da obra</label><input id="vlocation" value="${esc(x.location||"Goianápolis – GO")}">
+ <label>Prazo contratual / decorrido / a vencer</label><input id="vdeadline" value="${esc(x.deadline||"")}" placeholder="Ex.: 180 dias / 30 dias / 150 dias">
+ <h3>Condições climáticas</h3>
+ <div class="grid2">
+ <div><label>Manhã – tempo</label><input id="vweatherMorning" value="${esc(x.weatherMorning||"")}" placeholder="Claro, nublado, chuvoso..."></div>
+ <div><label>Manhã – condição</label><input id="vconditionMorning" value="${esc(x.conditionMorning||"")}" placeholder="Praticável / impraticável"></div>
+ <div><label>Tarde – tempo</label><input id="vweatherAfternoon" value="${esc(x.weatherAfternoon||"")}" placeholder="Claro, nublado, chuvoso..."></div>
+ <div><label>Tarde – condição</label><input id="vconditionAfternoon" value="${esc(x.conditionAfternoon||"")}" placeholder="Praticável / impraticável"></div>
+ </div>
+ <h3>Mão de obra</h3>
+ <label>Funções e quantidades (uma por linha)</label><textarea id="vlabor" rows="3" placeholder="Pedreiro: 2&#10;Servente: 3&#10;Eletricista: 1">${esc(x.labor||"")}</textarea>
+ <label>Atividades executadas e situação (uma por linha; informe a situação após hífen)</label><textarea id="vactivities" rows="4" placeholder="Assentamento de blocos - Em andamento&#10;Instalação de estrutura metálica - Concluído">${esc(x.activities||"")}</textarea>
+ <label>Observações gerais / ocorrências</label><textarea id="vn" rows="4">${esc(x.notes||"")}</textarea>
+ <label>Fotografias (até 8 por registro; JPEG, PNG ou WebP; até 10 MB cada)</label>
+ <input id="vphotos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+ <div class="muted small">As fotos serão enviadas ao Supabase ao salvar. Digite uma legenda individual para cada foto.</div>
+ <div class="visitphotos">${photos.map((ph,i)=>`<figure><img src="${esc(ph.url)}"><label>Legenda da foto ${i+1}</label><input id="vphotoCaption${i}" value="${esc(ph.caption||"")}" placeholder="Descreva o serviço registrado"><button type="button" class="danger" onclick="removeVisitPhoto(${x.id},${i})">Remover foto</button></figure>`).join("")}</div>
+ <div class="actions" style="margin-top:14px"><button class="primary" id="saveVisitBtn" onclick="saveVisit(${x.id||0})">Salvar RDO</button>${x.id?`<button class="danger" onclick="deleteItem('visits',${x.id})">Excluir</button>`:""}</div>`)
+}
+async function saveVisit(id){
+ const btn=document.getElementById("saveVisitBtn");if(btn){btn.disabled=true;btn.textContent="Salvando…";}
+ try{
+  const old=db.visits.find(v=>v.id===id)||{};
+  const photos=[...(old.photos||[])].map((ph,i)=>({...ph,caption:document.getElementById("vphotoCaption"+i)?.value||ph.caption||""}));
+  const files=[...(document.getElementById("vphotos")?.files||[])];
+  if(photos.length+files.length>8)throw new Error("O limite é de 8 fotos por registro.");
+  for(const file of files){
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Use imagens JPEG, PNG ou WebP.");
+   if(file.size>10*1024*1024)throw new Error("Cada foto deve ter no máximo 10 MB.");
+   const caption=prompt("Digite a legenda desta foto:",file.name)||file.name;
+   const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const path=`diario/${Date.now()}-${Math.random().toString(36).slice(2,8)}-${clean}`;
+   const {data:up,error}=await supabaseClient.storage.from("diario-fotos").upload(path,file,{contentType:file.type,upsert:false});
+   if(error)throw new Error("Falha ao enviar foto: "+error.message);
+   const {data:pub}=supabaseClient.storage.from("diario-fotos").getPublicUrl(up.path);
+   photos.push({url:pub.publicUrl,path:up.path,caption});
+  }
+  const o={id:id||Date.now(),reportNo:document.getElementById("vrn").value,date:document.getElementById("vd").value,contract:document.getElementById("vcontract").value,responsible:document.getElementById("vresponsible").value,location:document.getElementById("vlocation").value,deadline:document.getElementById("vdeadline").value,weatherMorning:document.getElementById("vweatherMorning").value,conditionMorning:document.getElementById("vconditionMorning").value,weatherAfternoon:document.getElementById("vweatherAfternoon").value,conditionAfternoon:document.getElementById("vconditionAfternoon").value,labor:document.getElementById("vlabor").value,activities:document.getElementById("vactivities").value,notes:document.getElementById("vn").value,photos};
+  if(!o.date.trim())throw new Error("Informe a data.");
+  if(!o.activities.trim()&&!o.notes.trim())throw new Error("Informe as atividades executadas ou as observações.");
+  const i=db.visits.findIndex(v=>v.id===id);if(i<0)db.visits.push(o);else db.visits[i]=o;
+  closeModal();await save();
+ }catch(e){console.error(e);alert("Não foi possível salvar o RDO.\n\n"+(e.message||e)+"\n\nO formulário continua aberto para nova tentativa.");}
+ finally{if(btn&&btn.isConnected){btn.disabled=false;btn.textContent="Salvar RDO";}}
+}
 function editVisit(id){openVisit(db.visits.find(x=>x.id===id))}
 function removeVisitPhoto(id,index){const v=db.visits.find(x=>x.id===id);if(!v)return;if(!confirm("Remover esta foto do registro?"))return;v.photos.splice(index,1);save();openVisit(v)}
-function printMaterials(){
+function printMaterials(weekOnly=null){
   if(!db.materials.length){alert("Não há materiais cadastrados para imprimir.");return;}
   const weeks=[...new Set(db.materials.map(m=>m.week||"Semana não informada"))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
-  const choice=prompt("Digite exatamente a semana que deseja imprimir:\n\n"+weeks.map((w,i)=>(i+1)+". "+w).join("\n")+"\n\nDeixe em branco para imprimir todas as semanas:",weeks.length===1?weeks[0]:"");
+  const choice=weekOnly===null?prompt("Digite exatamente a semana que deseja imprimir:\n\n"+weeks.map((w,i)=>(i+1)+". "+w).join("\n")+"\n\nDeixe em branco para imprimir todas as semanas:",weeks.length===1?weeks[0]:""):weekOnly;
   if(choice===null)return;
-  const selected=choice.trim();
+  const selected=String(choice).trim();
   const items=selected?db.materials.filter(m=>(m.week||"Semana não informada")===selected):db.materials;
   if(!items.length){alert("Não encontrei materiais para essa semana. Copie o período exatamente como aparece na lista.");return;}
   const groups={};items.forEach(m=>{const w=m.week||"Semana não informada";(groups[w]??=[]).push(m);});
-  const sections=Object.entries(groups).map(([week,rows])=>`<h2>Período: ${esc(week)}</h2><table><thead><tr><th>Material</th><th>Unid.</th><th>Solicitado</th><th>Recebido</th><th>Utilizado</th><th>Saldo</th><th>Pendente</th></tr></thead><tbody>${rows.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.unit)}</td><td>${m.requested||0}</td><td>${m.received||0}</td><td>${m.used||0}</td><td>${(m.received||0)-(m.used||0)}</td><td>${Math.max(0,(m.requested||0)-(m.received||0))}</td></tr>`).join("")}</tbody></table>`).join("");
+  const sections=Object.entries(groups).map(([week,rows])=>`<h2>Período: ${esc(week)}</h2><table><thead><tr><th>Material</th><th>Unid.</th><th>Solicitado</th><th>Recebido</th><th>Observações</th><th>Pendente</th></tr></thead><tbody>${rows.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.unit)}</td><td>${m.requested||0}</td><td>${m.received||0}</td><td>${esc(m.observations||"")}</td><td>${Math.max(0,(m.requested||0)-(m.received||0))}</td></tr>`).join("")}</tbody></table>`).join("");
   const w=window.open("","_blank");if(!w){alert("Permita pop-ups para imprimir a lista.");return;}
   const issued=new Date().toLocaleDateString("pt-BR");
-  w.document.open();w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Lista semanal de materiais</title><style>*{box-sizing:border-box}body{font:10.5px Arial,sans-serif;padding:12mm;color:#111}.head{display:grid;grid-template-columns:100px 1fr 100px;align-items:center;border-bottom:3px solid #d4aa00;padding-bottom:9px;margin-bottom:14px}.head img{width:92px;height:92px;object-fit:contain}.institution{text-align:center}.institution strong{display:block;font-size:13px}.institution span{font-size:10px}.meta{text-align:center;font-size:10px;line-height:1.5}h1{text-align:center;font-size:16px;margin:12px 0 4px}h2{font-size:12px;margin:12px 0 6px}table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:12px}th,td{border:1px solid #555;padding:5px 4px;text-align:center;overflow-wrap:anywhere}th{background:#eee;font-size:9px}td:first-child,th:first-child{text-align:left;width:32%}tr{break-inside:avoid;page-break-inside:avoid}.footer{margin-top:14px;text-align:right;font-size:9px}@page{size:A4 portrait;margin:10mm}</style></head><body><header class="head"><img src="${PRINT_LOGO}" alt="Brasão oficial Polícia Penal de Goiás"><div class="institution"><strong>POLÍCIA PENAL DO ESTADO DE GOIÁS</strong><span>Unidade de Polícia Penal Regional de Goianápolis</span></div><div class="meta"><b>RELATÓRIO</b><br>Lista semanal<br>Emitido: ${issued}</div></header><h1>LISTA SEMANAL DE MATERIAIS</h1><p><b>Obra:</b> UPPR de Goianápolis/GO</p>${sections}<div class="footer">UPPR de Goianápolis/GO — Controle de materiais</div></body></html>`);w.document.close();
+  w.document.open();w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Lista semanal de materiais</title><style>*{box-sizing:border-box}body{font:10.5px Arial,sans-serif;padding:12mm;color:#111}.head{display:grid;grid-template-columns:100px 1fr 100px;align-items:center;border-bottom:3px solid #d4aa00;padding-bottom:9px;margin-bottom:14px}.head img{width:92px;height:92px;object-fit:contain}.institution{text-align:center}.institution strong{display:block;font-size:13px}.institution span{font-size:10px}.meta{text-align:center;font-size:10px;line-height:1.5}h1{text-align:center;font-size:16px;margin:12px 0 4px}h2{font-size:12px;margin:12px 0 6px}table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:12px}th,td{border:1px solid #555;padding:5px 4px;text-align:center;overflow-wrap:anywhere}.material-note{width:100%;min-width:120px;min-height:42px;background:transparent;color:inherit;border:1px solid #64748b;border-radius:5px;padding:5px;font:inherit}th{background:#eee;font-size:9px}td:first-child,th:first-child{text-align:left;width:32%}tr{break-inside:avoid;page-break-inside:avoid}.footer{margin-top:14px;text-align:right;font-size:9px}@page{size:A4 portrait;margin:10mm}</style></head><body><header class="head"><img src="${PRINT_LOGO}" alt="Brasão oficial Polícia Penal de Goiás"><div class="institution"><strong>POLÍCIA PENAL DO ESTADO DE GOIÁS</strong><span>Unidade de Polícia Penal Regional de Goianápolis</span></div><div class="meta"><b>RELATÓRIO</b><br>Lista semanal<br>Emitido: ${issued}</div></header><h1>LISTA SEMANAL DE MATERIAIS</h1><p><b>Obra:</b> UPPR de Goianápolis/GO</p>${sections}<div class="footer">UPPR de Goianápolis/GO — Controle de materiais</div></body></html>`);w.document.close();
   const imgs=[...w.document.images];Promise.all(imgs.map(im=>im.complete?Promise.resolve():new Promise(resolve=>{im.onload=resolve;im.onerror=resolve;setTimeout(resolve,10000)}))).then(()=>setTimeout(()=>{w.focus();w.print();},300));
 }
 
 function printVisit(id){
-  const v=db.visits.find(x=>x.id===id);if(!v)return;
-  const w=window.open("","_blank");if(!w)return alert("Permita pop-ups para imprimir.");
-  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório de visita</title><style>*{box-sizing:border-box}body{font:13px Arial,sans-serif;padding:24px;color:#111}.head{text-align:center;border-bottom:3px solid #d4aa00;padding-bottom:12px;margin-bottom:20px}.head img{width:120px;height:120px;object-fit:contain;display:block;margin:0 auto 6px}.head h2{font-size:15px;color:#000;margin:0}.photos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}figure{margin:0;break-inside:avoid;page-break-inside:avoid}img.photo{width:100%;max-height:280px;object-fit:contain}figcaption{font-size:11px;margin-top:5px}@page{size:A4;margin:15mm}</style></head><body><div class="head"><img src="${PRINT_LOGO}" alt="Logotipo oficial da Polícia Penal de Goiás"><h2>POLÍCIA PENAL DO ESTADO DE GOIÁS</h2></div><h1>DIÁRIO DE OBRA</h1><p><b>Obra:</b> UPPR de Goianápolis</p><p><b>Data:</b> ${esc(v.date)}</p><h3>Serviços observados, observações e conclusão</h3><p>${esc(v.notes||"").replace(/\n/g,"<br>")}</p><div class="photos">${(v.photos||[]).map(ph=>`<figure><img class="photo" src="${esc(ph.url)}" alt="Foto do diário"><figcaption>${esc(ph.caption||"")}</figcaption></figure>`).join("")}</div></body></html>`);
-  w.document.close();
-  w.onload=()=>{Promise.all([...w.document.images].map(im=>im.complete?Promise.resolve():new Promise(r=>{im.onload=r;im.onerror=r}))).then(()=>setTimeout(()=>{w.focus();w.print()},500));};
+ const v=db.visits.find(x=>x.id===id);if(!v)return;
+ const w=window.open("","_blank");if(!w)return alert("Permita pop-ups para imprimir.");
+ const lines=(v.activities||"").split(/\n/).map(line=>line.trim()).filter(Boolean);
+ const activities=lines.length?lines.map(line=>{const p=line.split(/\s+-\s+/);return `<tr><td>${esc(p[0])}</td><td>${esc(p.slice(1).join(" - ")||"Não informado")}</td></tr>`}).join(""):`<tr><td>${esc(v.notes||"")}</td><td>Não informado</td></tr>`;
+ const labor=(v.labor||"").split(/\n/).map(x=>x.trim()).filter(Boolean);
+ const laborHtml=labor.length?labor.map(x=>{const p=x.split(":");return `<td>${esc(p[0])}<br><b>${esc(p.slice(1).join(":").trim()||"—")}</b></td>`}).join(""):"<td>Não informado</td>";
+ const photos=(v.photos||[]).map((ph,i)=>`<figure><img class="photo" src="${esc(ph.url)}" alt="Foto ${i+1}"><figcaption><b>Foto ${i+1}.</b> ${esc(ph.caption||"Sem legenda")}</figcaption></figure>`).join("");
+ const issued=v.date||"";
+ w.document.open();
+ w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>RDO ${esc(v.reportNo||"")} - ${esc(issued)}</title><style>
+ *{box-sizing:border-box}body{font:10.5px Arial,sans-serif;color:#111;margin:0;padding:10mm}
+ .top{display:flex;align-items:center;justify-content:center;min-height:55px;border:1px solid #555;padding:5px;margin-bottom:4px}
+ .top img{max-width:100px;max-height:48px;object-fit:contain}.top strong{font-size:15px;margin-left:12px}
+ h1{text-align:center;font-size:15px;margin:5px 0}
+ table{width:100%;border-collapse:collapse;margin:5px 0 8px}td,th{border:1px solid #666;padding:4px;vertical-align:top}th{background:#eee;text-align:left}
+ .section{background:#e8e8e8;font-weight:bold;padding:4px;border:1px solid #666;margin-top:7px}
+ .meta td{height:23px}.climate td{text-align:left}.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}
+ figure{margin:0;border:1px solid #777;padding:4px;break-inside:avoid;page-break-inside:avoid;text-align:center}
+ img.photo{width:100%;height:210px;object-fit:contain}figcaption{font-size:9px;text-align:left;margin-top:4px;min-height:20px}
+ .notes{white-space:pre-wrap;min-height:35px;border:1px solid #777;padding:5px}
+ .signature{margin:35px auto 0;text-align:center;width:260px;border-top:1px solid #333;padding-top:5px}
+ @page{size:A4 portrait;margin:10mm}
+ @media print{body{padding:0}.photos{break-inside:auto}figure{break-inside:avoid}}
+ </style></head><body>
+ <div class="top"><img src="${PRINT_LOGO}" alt="Brasão Polícia Penal"><strong>POLÍCIA PENAL DO ESTADO DE GOIÁS</strong></div>
+ <h1>RELATÓRIO DIÁRIO DE OBRA (RDO)</h1>
+ <table class="meta"><tr><th>Relatório nº</th><td>${esc(v.reportNo||"—")}</td><th>Data</th><td>${esc(v.date||"—")}</td></tr>
+ <tr><th>Obra</th><td colspan="3">Unidade de Polícia Penal Regional de Goianápolis – GO</td></tr>
+ <tr><th>Local</th><td colspan="3">${esc(v.location||"Goianápolis – GO")}</td></tr>
+ <tr><th>Contrato</th><td>${esc(v.contract||"Não informado")}</td><th>Responsável</th><td>${esc(v.responsible||"Não informado")}</td></tr>
+ <tr><th>Prazo contratual / decorrido / a vencer</th><td colspan="3">${esc(v.deadline||"Não informado")}</td></tr></table>
+ <div class="section">Condição climática</div>
+ <table class="climate"><tr><th>Período</th><th>Tempo</th><th>Condição de trabalho</th></tr>
+ <tr><td>Manhã</td><td>${esc(v.weatherMorning||"Não informado")}</td><td>${esc(v.conditionMorning||"Não informado")}</td></tr>
+ <tr><td>Tarde</td><td>${esc(v.weatherAfternoon||"Não informado")}</td><td>${esc(v.conditionAfternoon||"Não informado")}</td></tr></table>
+ <div class="section">Mão de obra</div><table><tr>${laborHtml}</tr></table>
+ <div class="section">Atividades executadas</div><table><tr><th>Descrição dos serviços</th><th>Situação</th></tr>${activities}</table>
+ <div class="section">Observações / ocorrências</div><div class="notes">${esc(v.notes||"—")}</div>
+ <div class="section">Registro fotográfico (${(v.photos||[]).length})</div><div class="photos">${photos}</div>
+ <div class="signature">${esc(v.responsible||"Responsável pelo relatório")}<br>Responsável técnico / fiscalização</div>
+ </body></html>`);
+ w.document.close();
+ const waitImages=()=>Promise.all([...w.document.images].map(im=>im.complete?Promise.resolve():new Promise(resolve=>{im.onload=resolve;im.onerror=resolve})));
+ waitImages().then(()=>setTimeout(()=>{w.focus();w.print()},500));
 }
 function deleteItem(key,id){if(!confirm("Excluir este registro?"))return;db[key]=db[key].filter(x=>x.id!==id);closeModal();save()}
 function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup_gestao_uppr.json";a.click();URL.revokeObjectURL(a.href)}
