@@ -569,36 +569,28 @@ header>.actions #themeBtn{min-height:40px}
 </nav>
 <main>
 <section id="painel">
-<div class="sectionhead"><div><h2>Dashboard gerencial da obra</h2><div class="muted small">Indicadores atualizados automaticamente a partir dos cadastros do sistema.</div></div><span class="pill info">Painel de fiscalização</span></div>
-<div class="panel dashfilters"><div><label for="dashFrontFilter">Filtrar por frente de serviço</label><select id="dashFrontFilter" onchange="renderDashboard()"><option value="Todas">Todas as frentes</option></select></div><div><label for="dashPeriodFilter">Filtrar programação por período</label><select id="dashPeriodFilter" onchange="renderDashboard()"><option value="Todos">Todos os períodos</option></select></div><div class="dashhint">Os filtros afetam os indicadores e gráficos de serviços e programação. Materiais e RDOs mostram o total cadastrado.</div></div>
+<div class="sectionhead"><div><h2>Visão geral da obra</h2><div class="muted small">Resumo executivo para acompanhamento e fiscalização.</div></div><span class="pill info">Painel de fiscalização</span></div>
+<div class="panel dashfilters"><div><label for="dashFrontFilter">Frente de serviço</label><select id="dashFrontFilter" onchange="renderDashboard()"><option value="Todas">Todas as frentes</option></select></div><div><label for="dashPeriodFilter">Período da programação</label><select id="dashPeriodFilter" onchange="renderDashboard()"><option value="Todos">Todos os períodos</option></select></div><div class="dashhint">Os filtros atualizam os indicadores e gráficos de serviços e programação. Materiais consideram todos os itens cadastrados.</div></div>
 <div class="cards dashcards">
-<div class="card"><div class="muted">Serviços no filtro</div><div class="metric" id="dashServiceCount">0</div><div class="small muted">Cadastrados</div></div>
-<div class="card"><div class="muted">Avanço médio informado</div><div class="metric" id="dashProgress">0%</div><div class="small muted">Média simples dos percentuais</div></div>
+<div class="card"><div class="muted">Avanço médio dos serviços</div><div class="metric" id="dashProgress">0%</div><div class="small muted" id="dashServiceCount">0 serviços considerados</div></div>
 <div class="card"><div class="muted">Serviços concluídos</div><div class="metric" id="dashDone">0</div><div class="small muted" id="dashDoneCaption">No filtro selecionado</div></div>
 <div class="card"><div class="muted">Programação executada</div><div class="metric" id="dashPlanDone">0%</div><div class="small muted" id="dashPlanCaption">No período selecionado</div></div>
 <div class="card"><div class="muted">Materiais com recebimento pendente</div><div class="metric" id="dashMatPending">0</div><div class="small muted">Itens com quantidade faltante</div></div>
-<div class="card"><div class="muted">Diários registrados</div><div class="metric" id="dashRdos">0</div><div class="small muted">Registros de obra</div></div>
 </div>
-<div class="grid2"><div class="panel"><h3>Situação dos serviços</h3><div id="dashStatusChart" class="chartbars"></div></div><div class="panel"><h3>Planejado × executado</h3><div id="dashExecutionChart" class="chartbars"></div></div></div>
-<div class="grid2" style="margin-top:14px"><div class="panel"><h3>Distribuição dos serviços</h3><div id="dashServiceDonut" class="donut-layout"><div class="muted small">Carregando distribuição…</div></div></div><div class="panel"><h3>Situação da programação</h3><div id="dashPlanDonut" class="donut-layout"><div class="muted small">Carregando distribuição…</div></div></div></div>
-<div class="cards dashboard-summary-cards">
-<div class="card"><div class="muted">Serviços cadastrados</div><div class="metric" id="mTotal">0</div></div>
-<div class="card"><div class="muted">Concluídos</div><div class="metric" id="mDone">0</div></div>
-<div class="card"><div class="muted">Em andamento</div><div class="metric" id="mDoing">0</div></div>
-<div class="card"><div class="muted">Materiais pendentes</div><div class="metric" id="mMat">0</div></div>
-</div>
-<div class="panel" id="weeklyOverview" style="margin-bottom:14px">
-<div class="sectionhead"><div><h3>Planejado × executado</h3><div class="muted small">Resumo automático das atividades cadastradas na programação semanal.</div></div><button class="secondary" onclick="document.querySelector('[data-page=controle]').click()">Abrir controle</button></div>
-<div class="cards" id="weeklyMetrics"></div><div class="bar"><span id="weeklyProgress" style="width:0%;background:#16a34a"></span></div><div class="muted small" id="weeklyCaption" style="margin-top:7px"></div>
-</div>
+<div class="grid2"><div class="panel"><h3>Situação dos serviços</h3><div id="dashStatusChart" class="chartbars"></div></div><div class="panel"><h3>Execução da programação</h3><div id="dashExecutionChart" class="chartbars"></div></div></div>
 <div class="panel" id="physicalEvolution" style="margin-top:14px">
-<div class="sectionhead"><div><h3>Curva de evolução física da obra</h3><div class="muted small">Acompanhamento percentual ao longo das visitas — sem eixo financeiro.</div></div><div class="actions"><select id="evoFront" onchange="renderEvolution()"></select><button class="primary" onclick="recordEvolution()">+ Registrar evolução</button></div></div>
+<div class="sectionhead"><div><h3>Evolução física ao longo das visitas</h3><div class="muted small">Histórico dos percentuais registrados por ambiente.</div></div><div class="actions"><select id="evoFront" onchange="renderEvolution()"></select><button class="primary" onclick="recordEvolution()">+ Registrar evolução</button></div></div>
 <div id="evoChart" class="evochart"></div>
 <div class="evoinspect"><label for="evoCursor">Percorra os registros:</label><input id="evoCursor" type="range" min="0" max="0" value="0" oninput="inspectEvolution(this.value)"><div id="evoDetail" class="evoDetail">Registre a primeira evolução para começar a acompanhar a curva.</div></div>
-<div class="muted small">O percentual é calculado pela média dos avanços informados nos serviços do ambiente. Registre uma evolução após atualizar os serviços em cada visita. O histórico não é recalculado retroativamente.</div>
-</div><div class="grid2"><div class="panel"><h3>Avanço registrado por frente</h3><div class="muted small">Média dos percentuais informados nos serviços de cada ambiente.</div><div id="frontSummary"></div></div><div class="panel"><h3>Situação dos serviços</h3><div id="statusChart" class="chartbars"></div><div class="muted small">Acompanhe a distribuição dos serviços cadastrados por situação.</div></div></div>
-<div class="grid2" style="margin-top:14px"><div class="panel"><h3>Controle de materiais</h3><div id="materialChart" class="chartbars"></div><div class="muted small">Situação calculada com base nas quantidades cadastradas. Confira os itens pré-carregados antes de usar como saldo oficial.</div></div><div class="panel"><h3>Histórico de acompanhamento</h3><div id="visitChart"></div><div class="muted small">Registros de visitas cadastrados no diário; não representa avanço físico medido.</div></div></div>
-<div class="panel" style="margin-top:14px"><h3>Alertas e próximos passos</h3><ul id="alerts"><li>Atualize o status dos serviços após cada visita.</li><li>Registre entregas e consumo de materiais.</li><li>Cadastre datas quando o planejamento estiver definido.</li></ul></div>
+<div class="muted small">O percentual é calculado pela média dos avanços informados nos serviços do ambiente. O histórico não é recalculado retroativamente.</div>
+</div>
+<div class="panel" style="margin-top:14px"><h3>Orientações de acompanhamento</h3><ul><li>Atualize os percentuais e a situação dos serviços após cada fiscalização.</li><li>Registre o recebimento dos materiais para manter as pendências atualizadas.</li><li>Atualize a execução da programação semanal para que o resumo reflita o andamento real.</li></ul></div>
+<div class="hidden" aria-hidden="true">
+<div class="card"><span id="dashRdos"></span></div><div id="dashServiceDonut"></div><div id="dashPlanDonut"></div>
+<div id="mTotal"></div><div id="mDone"></div><div id="mDoing"></div><div id="mMat"></div>
+<div id="weeklyOverview"><div id="weeklyMetrics"></div><div id="weeklyProgress"></div><div id="weeklyCaption"></div></div>
+<div id="frontSummary"></div><div id="statusChart"></div><div id="materialChart"></div><div id="visitChart"></div><ul id="alerts"></ul>
+</div>
 </section>
 <section id="servicos" class="hidden">
 <div class="sectionhead"><div><h2>Cadastro de serviços</h2><div class="muted small">Lista mestra das frentes de trabalho</div></div><div class="actions"><button class="secondary" onclick="manageFronts()">+ Novo ambiente</button><button class="secondary" onclick="manageStages()">+ Nova etapa</button><button class="primary" onclick="openService()">+ Novo serviço</button></div></div>
