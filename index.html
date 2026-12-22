@@ -642,14 +642,33 @@ function updateVisitPhotoCount(){
  const total=(input?.files?.length||0)+pendingVisitCameraFiles.length;
  if(count)count.textContent=total+" foto(s) nova(s) selecionada(s). As imagens serão enviadas ao Supabase ao salvar.";
 }
-function captureVisitPhoto(event){
+async function captureVisitPhoto(event){
  const file=event.target.files?.[0];if(!file)return;
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)){alert("A câmera deve gerar uma imagem JPEG, PNG ou WebP.");event.target.value="";return;}
- if(file.size>10*1024*1024){alert("A foto deve ter no máximo 10 MB.");event.target.value="";return;}
- const already=(document.getElementById("vphotos")?.files?.length||0)+pendingVisitCameraFiles.length;
- const existing=(db.visits.find(v=>v.id===Number(document.getElementById("saveVisitBtn")?.getAttribute("onclick")?.match(/\\d+/)?.[0]))?.photos?.length)||0;
- if(existing+already>=8){alert("O limite é de 8 fotos por registro.");event.target.value="";return;}
- pendingVisitCameraFiles.push(file);event.target.value="";updateVisitPhotoCount();
+ try{
+  if(file.size>20*1024*1024)throw new Error("A foto original deve ter no máximo 20 MB.");
+  let photo=file;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+   if(!("createImageBitmap" in window))throw new Error("O celular gerou uma foto em formato incompatível. Altere a câmera para JPG/JPEG e tente novamente.");
+   let bitmap;
+   try{bitmap=await createImageBitmap(file);}catch(_){throw new Error("Não foi possível converter a foto feita pela câmera. Configure o celular para salvar fotos em JPG/JPEG e tente novamente.");}
+   const canvas=document.createElement("canvas");
+   const scale=Math.min(1,2400/Math.max(bitmap.width,bitmap.height));
+   canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+   const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.88));
+   if(!blob)throw new Error("Não foi possível preparar a foto para envio.");
+   photo=new File([blob],"foto-camera-"+Date.now()+".jpg",{type:"image/jpeg",lastModified:Date.now()});
+  }
+  if(photo.size>10*1024*1024)throw new Error("A foto após a conversão deve ter no máximo 10 MB.");
+  const already=(document.getElementById("vphotos")?.files?.length||0)+pendingVisitCameraFiles.length;
+  const button=document.getElementById("saveVisitBtn");
+  const match=button?.getAttribute("onclick")?.match(/saveVisit\((\d+)\)/);
+  const visitId=match?Number(match[1]):0;
+  const existing=(db.visits.find(v=>v.id===visitId)?.photos?.length)||0;
+  if(existing+already>=8)throw new Error("O limite é de 8 fotos por registro.");
+  pendingVisitCameraFiles.push(photo);updateVisitPhotoCount();
+ }catch(error){alert(error.message||"Não foi possível adicionar a foto.");}
+ finally{event.target.value="";}
 }
 async function saveVisit(id){
  const btn=document.getElementById("saveVisitBtn");if(btn){btn.disabled=true;btn.textContent="Salvando…";}
