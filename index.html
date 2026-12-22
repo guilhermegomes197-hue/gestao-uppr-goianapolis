@@ -469,6 +469,20 @@ header>.actions #themeBtn{min-height:40px}
  .project-selector-bar .manage-projects-btn{width:100%;max-width:360px;min-height:39px;font-size:11px}
 }
 
+
+/* Ajuste fino da faixa de obra selecionada */
+.project-selector-bar{padding:8px 22px 9px}
+.project-selector-inner{gap:5px}
+.project-selector-bar .selected-project{padding:5px 12px 4px;gap:2px}
+.project-selector-bar .selected-project strong{font-size:16px}
+.project-selector-bar .manage-projects-btn{width:min(100%,300px);min-height:38px;padding:7px 14px}
+@media(max-width:700px){
+ .project-selector-bar{padding:7px 12px 8px}
+ .project-selector-bar .selected-project{padding:5px 8px}
+ .project-selector-bar .selected-project strong{font-size:14px}
+ .project-selector-bar .manage-projects-btn{min-height:36px}
+}
+
 </style>
 
 <!-- Identidade institucional e compartilhamento -->
@@ -666,7 +680,7 @@ async function saveProjectDetails(id){
  const name=document.getElementById("editProjectName").value.trim();if(!name)return alert("Informe o nome da obra.");
  if(db.projects.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase()))return alert("Já existe uma obra com esse nome.");
  p.name=name;p.municipality=document.getElementById("editProjectCity").value.trim();p.state=document.getElementById("editProjectState").value.trim().toUpperCase();p.status=document.getElementById("editProjectStatus").value;
- if(id===db.activeProjectId){const label=document.getElementById("activeProjectLabel");if(label)label.textContent="● OBRA ATIVA: "+p.name.toLocaleUpperCase("pt-BR");}
+ if(id===db.activeProjectId){const label=document.getElementById("activeProjectLabel");if(label)label.textContent=p.name.toLocaleUpperCase("pt-BR");}
  await save();manageProjects();
 }
 async function deleteProject(id){
@@ -679,7 +693,7 @@ async function deleteProject(id){
  if(paths.length){const {error}=await supabaseClient.storage.from("diario-fotos").remove(paths);if(error)return alert("Não foi possível excluir as fotos no armazenamento. Nenhum dado da obra foi removido. Detalhe: "+error.message);}
  if(id===db.activeProjectId){const next=db.projects.find(x=>x.id!==id);db.activeProjectId=next.id;applyProjectData(next.data);}
  db.projects=db.projects.filter(x=>x.id!==id);
- const label=document.getElementById("activeProjectLabel"),active=db.projects.find(x=>x.id===db.activeProjectId);if(label&&active)label.textContent="● OBRA ATIVA: "+active.name.toLocaleUpperCase("pt-BR");
+ const label=document.getElementById("activeProjectLabel"),active=db.projects.find(x=>x.id===db.activeProjectId);if(label&&active)label.textContent=active.name.toLocaleUpperCase("pt-BR");
  await save();manageProjects();
 }
 
