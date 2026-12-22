@@ -533,20 +533,16 @@ header>.actions #themeBtn{min-height:40px}
 }
 
 
-/* Alinhamento horizontal dos blocos superiores com o conteúdo principal */
-.project-selector-inner{
- width:min(100%,1160px)!important;
- max-width:1160px!important;
- box-sizing:border-box;
-}
+/* Alinhamento horizontal dos blocos superiores com a área útil do dashboard */
+.project-selector-inner,
 #nav{
- width:min(100%,1160px)!important;
- max-width:1160px!important;
+ width:100%!important;
+ max-width:1430px!important;
  box-sizing:border-box;
 }
 .project-selector-bar .manage-projects-btn{width:100%!important}
 @media(max-width:650px){
- .project-selector-inner,#nav{width:100%!important}
+ .project-selector-inner,#nav{width:100%!important;max-width:none!important}
 }
 
 </style>
