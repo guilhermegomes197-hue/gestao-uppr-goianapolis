@@ -266,6 +266,10 @@ header .data-tools-menu button{width:100%;margin:0}
 .project-card-actions{justify-content:flex-end;flex-wrap:wrap}
 #activeProjectLabel{display:inline-block}
 @media(max-width:600px){.project-card{align-items:flex-start;flex-direction:column}.project-card-actions{width:100%}.project-card-actions button{flex:1}}
+
+.photo-capture-actions{display:flex;gap:9px;flex-wrap:wrap;margin:8px 0}
+.photo-capture-actions button{flex:1 1 180px;min-height:42px}
+@media(max-width:520px){.photo-capture-actions{flex-direction:column}.photo-capture-actions button{width:100%}}
 </style>
 
 <!-- Identidade institucional e compartilhamento -->
@@ -598,7 +602,9 @@ function savePlan(id){let o={id:id||Date.now(),period:pp.value,front:pf.value,ta
 function editPlan(id){openPlan(db.plans.find(x=>x.id===id))}
 function setPlanExecution(id,status){let x=db.plans.find(p=>p.id===id);if(!x)return;x.executionStatus=status;save()}
 function setPlanNote(id,note){let x=db.plans.find(p=>p.id===id);if(!x)return;x.executionNote=note;localStorage.setItem("uppr_db",JSON.stringify(db))}
+let pendingVisitCameraFiles=[];
 function openVisit(x={}){
+ pendingVisitCameraFiles=[];
  const photos=x.photos||[];
  show(x.id?"Editar RDO":"Registrar RDO",`
  <div class="grid2">
@@ -621,17 +627,36 @@ function openVisit(x={}){
  <label>Atividades executadas e situação (uma por linha; informe a situação após hífen)</label><textarea id="vactivities" rows="4" placeholder="Assentamento de blocos - Em andamento&#10;Instalação de estrutura metálica - Concluído">${esc(x.activities||"")}</textarea>
  <label>Observações gerais / ocorrências</label><textarea id="vn" rows="4">${esc(x.notes||"")}</textarea>
  <label>Fotografias (até 8 por registro; JPEG, PNG ou WebP; até 10 MB cada)</label>
- <input id="vphotos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
- <div class="muted small">As fotos serão enviadas ao Supabase ao salvar. Digite uma legenda individual para cada foto.</div>
+ <div class="photo-capture-actions">
+  <button type="button" class="primary" onclick="document.getElementById('vcamera').click()">📷 Tirar foto agora</button>
+  <button type="button" class="secondary" onclick="document.getElementById('vphotos').click()">＋ Escolher da galeria</button>
+ </div>
+ <input id="vcamera" type="file" accept="image/*" capture="environment" class="hidden" onchange="captureVisitPhoto(event)">
+ <input id="vphotos" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" onchange="updateVisitPhotoCount()">
+ <div id="visitPhotoCount" class="muted small">Use a câmera ou escolha imagens da galeria. As fotos serão enviadas ao Supabase ao salvar.</div>
  <div class="visitphotos">${photos.map((ph,i)=>`<figure><img src="${esc(ph.url)}"><label>Legenda da foto ${i+1}</label><input id="vphotoCaption${i}" value="${esc(ph.caption||"")}" placeholder="Descreva o serviço registrado"><button type="button" class="danger" onclick="removeVisitPhoto(${x.id},${i})">Remover foto</button></figure>`).join("")}</div>
  <div class="actions" style="margin-top:14px"><button class="primary" id="saveVisitBtn" onclick="saveVisit(${x.id||0})">Salvar RDO</button>${x.id?`<button class="danger" onclick="deleteItem('visits',${x.id})">Excluir</button>`:""}</div>`)
+}
+function updateVisitPhotoCount(){
+ const input=document.getElementById("vphotos"),count=document.getElementById("visitPhotoCount");
+ const total=(input?.files?.length||0)+pendingVisitCameraFiles.length;
+ if(count)count.textContent=total+" foto(s) nova(s) selecionada(s). As imagens serão enviadas ao Supabase ao salvar.";
+}
+function captureVisitPhoto(event){
+ const file=event.target.files?.[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){alert("A câmera deve gerar uma imagem JPEG, PNG ou WebP.");event.target.value="";return;}
+ if(file.size>10*1024*1024){alert("A foto deve ter no máximo 10 MB.");event.target.value="";return;}
+ const already=(document.getElementById("vphotos")?.files?.length||0)+pendingVisitCameraFiles.length;
+ const existing=(db.visits.find(v=>v.id===Number(document.getElementById("saveVisitBtn")?.getAttribute("onclick")?.match(/\\d+/)?.[0]))?.photos?.length)||0;
+ if(existing+already>=8){alert("O limite é de 8 fotos por registro.");event.target.value="";return;}
+ pendingVisitCameraFiles.push(file);event.target.value="";updateVisitPhotoCount();
 }
 async function saveVisit(id){
  const btn=document.getElementById("saveVisitBtn");if(btn){btn.disabled=true;btn.textContent="Salvando…";}
  try{
   const old=db.visits.find(v=>v.id===id)||{};
   const photos=[...(old.photos||[])].map((ph,i)=>({...ph,caption:document.getElementById("vphotoCaption"+i)?.value||ph.caption||""}));
-  const files=[...(document.getElementById("vphotos")?.files||[])];
+  const files=[...(document.getElementById("vphotos")?.files||[]),...pendingVisitCameraFiles];
   if(photos.length+files.length>8)throw new Error("O limite é de 8 fotos por registro.");
   for(const file of files){
    if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Use imagens JPEG, PNG ou WebP.");
