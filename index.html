@@ -725,8 +725,8 @@ function openVisit(x={}){
  </div>
  <h3>Mão de obra</h3>
  <label>Funções e quantidades (uma por linha)</label><textarea id="vlabor" rows="3" placeholder="Pedreiro: 2&#10;Servente: 3&#10;Eletricista: 1">${esc(x.labor||"")}</textarea>
- <label>Atividades executadas e situação (uma por linha; informe a situação após hífen)</label><textarea id="vactivities" rows="4" placeholder="Assentamento de blocos - Em andamento&#10;Instalação de estrutura metálica - Concluído">${esc(x.activities||"")}</textarea>
- <label>Observações gerais / ocorrências</label><textarea id="vn" rows="4">${esc(x.notes||"")}</textarea>
+ <label>Serviços executados no período</label><div class="muted small rdo-field-help">Registre os serviços efetivamente realizados, um por linha. Se possível, informe a situação após o hífen.</div><textarea id="vactivities" rows="5" placeholder="Exemplos:\nExecução de reboco nas paredes do galpão - Em andamento\nMontagem das tesouras metálicas da cobertura - Concluído\nAssentamento de blocos da platibanda - Em andamento\nInstalação de pilares metálicos - Concluído">${esc(x.activities||"")}</textarea>
+ <label>Ocorrências e observações da fiscalização</label><div class="muted small rdo-field-help">Registre fatos relevantes que não sejam serviços executados, um por linha.</div><textarea id="vn" rows="4" placeholder="Exemplos:\nChuva no período da tarde, interrompendo os serviços.\nAtraso na entrega de materiais.\nIdentificada divergência no projeto.\nAusência de equipe em determinada frente.\nNecessidade de correção de serviço executado.">${esc(x.notes||"")}</textarea>
  <label>Fotografias (até 8 por registro; JPEG, PNG ou WebP; até 10 MB cada)</label>
  <div class="photo-capture-actions">
   <button type="button" class="primary" onclick="document.getElementById('vcamera').click()">📷 Tirar foto agora</button>
@@ -826,11 +826,16 @@ function printMaterials(weekOnly=null){
   const imgs=[...w.document.images];Promise.all(imgs.map(im=>im.complete?Promise.resolve():new Promise(resolve=>{im.onload=resolve;im.onerror=resolve;setTimeout(resolve,10000)}))).then(()=>setTimeout(()=>{w.focus();w.print();},300));
 }
 
+function formatRdoBulletList(value,emptyText="—"){
+ const items=String(value||"").split(/\n|[;]+/).map(x=>x.trim()).filter(Boolean);
+ return items.length?'<ul class="rdo-bullets">'+items.map(x=>'<li>'+esc(x.replace(/^[-•*]\s*/,""))+'</li>').join("")+'</ul>':esc(emptyText);
+}
 function printVisit(id){
  const v=db.visits.find(x=>x.id===id);if(!v)return;
  const w=window.open("","_blank");if(!w)return alert("Permita pop-ups para imprimir.");
  const lines=(v.activities||"").split(/\n/).map(line=>line.trim()).filter(Boolean);
- const activities=lines.length?lines.map(line=>{const p=line.split(/\s+-\s+/);return `<tr><td>${esc(p[0])}</td><td>${esc(p.slice(1).join(" - ")||"Não informado")}</td></tr>`}).join(""):`<tr><td>${esc(v.notes||"")}</td><td>Não informado</td></tr>`;
+ const activities=lines.length?lines.map(line=>{const p=line.split(/\s+-\s+/);return `<tr><td>${esc(p[0].replace(/^[-•*]\s*/,""))}</td><td>${esc(p.slice(1).join(" - ")||"Não informado")}</td></tr>`}).join(""):`<tr><td colspan="2">Não informado</td></tr>`;
+ const notesHtml=formatRdoBulletList(v.notes);
  const labor=(v.labor||"").split(/\n/).map(x=>x.trim()).filter(Boolean);
  const laborHtml=labor.length?labor.map(x=>{const p=x.split(":");return `<td>${esc(p[0])}<br><b>${esc(p.slice(1).join(":").trim()||"—")}</b></td>`}).join(""):"<td>Não informado</td>";
  const photos=(v.photos||[]).map((ph,i)=>`<figure><img class="photo" src="${esc(ph.url)}" alt="Foto ${i+1}"><figcaption><b>Foto ${i+1}.</b> ${esc(ph.caption||"Sem legenda")}</figcaption></figure>`).join("");
@@ -846,7 +851,7 @@ function printVisit(id){
  .meta td{height:23px}.climate td{text-align:left}.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}
  figure{margin:0;border:1px solid #777;padding:4px;break-inside:avoid;page-break-inside:avoid;text-align:center}
  img.photo{width:100%;height:210px;object-fit:contain}figcaption{font-size:9px;text-align:left;margin-top:4px;min-height:20px}
- .notes{white-space:pre-wrap;min-height:35px;border:1px solid #777;padding:5px}
+ .notes{min-height:35px;border:1px solid #777;padding:5px}.rdo-bullets{margin:0;padding:2px 4px 2px 20px}.rdo-bullets li{margin:0 0 4px;line-height:1.35}.rdo-field-help{margin:-2px 0 5px;line-height:1.35}
  .signature{margin:35px auto 0;text-align:center;width:260px;border-top:1px solid #333;padding-top:5px}
  @page{size:A4 portrait;margin:10mm}
  @media print{*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{padding:0}.top,.head{background:#fff!important;color:#111!important;border:1px solid #222!important;border-bottom:5px solid #c9a227!important}.top strong{color:#111!important}.photos{break-inside:auto}figure{break-inside:avoid}}
@@ -863,8 +868,8 @@ function printVisit(id){
  <tr><td>Manhã</td><td>${esc(v.weatherMorning||"Não informado")}</td><td>${esc(v.conditionMorning||"Não informado")}</td></tr>
  <tr><td>Tarde</td><td>${esc(v.weatherAfternoon||"Não informado")}</td><td>${esc(v.conditionAfternoon||"Não informado")}</td></tr></table>
  <div class="section">Mão de obra</div><table><tr>${laborHtml}</tr></table>
- <div class="section">Atividades executadas</div><table><tr><th>Descrição dos serviços</th><th>Situação</th></tr>${activities}</table>
- <div class="section">Observações / ocorrências</div><div class="notes">${esc(v.notes||"—")}</div>
+ <div class="section">Serviços executados no período</div><table><tr><th>Descrição dos serviços</th><th>Situação</th></tr>${activities}</table>
+ <div class="section">Ocorrências e observações da fiscalização</div><div class="notes">${notesHtml}</div>
  <div class="section">Registro fotográfico (${(v.photos||[]).length})</div><div class="photos">${photos}</div>
  <div class="signature">${esc(v.responsible||"Responsável pelo relatório")}<br>Responsável técnico / fiscalização</div>
  </body></html>`);
