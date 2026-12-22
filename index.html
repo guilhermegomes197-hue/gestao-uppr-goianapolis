@@ -638,6 +638,50 @@ function openVisit(x={}){
  <div class="visitphotos">${photos.map((ph,i)=>`<figure><img src="${esc(ph.url)}"><label>Legenda da foto ${i+1}</label><input id="vphotoCaption${i}" value="${esc(ph.caption||"")}" placeholder="Descreva o serviço registrado"><button type="button" class="danger" onclick="removeVisitPhoto(${x.id},${i})">Remover foto</button></figure>`).join("")}</div>
  <div class="actions" style="margin-top:14px"><button class="primary" id="saveVisitBtn" onclick="saveVisit(${x.id||0})">Salvar RDO</button>${x.id?`<button class="danger" onclick="deleteItem('visits',${x.id})">Excluir</button>`:""}</div>`)
 }
+function visitExistingPhotoCount(){
+ const btn=document.getElementById("saveVisitBtn");
+ const match=btn?.getAttribute("onclick")?.match(/saveVisit\((\d+)\)/);
+ const id=match?Number(match[1]):0;
+ return db.visits.find(v=>v.id===id)?.photos?.length||0;
+}
+function visitQueuedPhotoCount(){return pendingVisitCameraFiles.length+pendingVisitGalleryFiles.length;}
+function refreshVisitPhotoQueue(){
+ const total=visitQueuedPhotoCount(),count=document.getElementById("visitPhotoCount"),host=document.getElementById("pendingVisitPhotoList");
+ if(count)count.textContent=total?total+" nova(s) foto(s) aguardando envio. As fotos existentes serão mantidas.":"Nenhuma foto nova selecionada.";
+ if(host)host.innerHTML=[...pendingVisitCameraFiles.map((file,i)=>({file,type:"camera",i})),...pendingVisitGalleryFiles.map((file,i)=>({file,type:"gallery",i}))].map(x=>'<div class="pending-photo-item"><span>📷 '+esc(x.file.name||"Foto")+'</span><button type="button" class="danger" onclick="removePendingVisitPhoto(\''+x.type+'\','+x.i+')">Remover</button></div>').join("");
+}
+function removePendingVisitPhoto(type,index){if(type==="camera")pendingVisitCameraFiles.splice(index,1);else pendingVisitGalleryFiles.splice(index,1);refreshVisitPhotoQueue();}
+async function prepareVisitImage(file){
+ if(file.size>20*1024*1024)throw new Error("A imagem "+file.name+" excede 20 MB.");
+ if(["image/jpeg","image/png","image/webp"].includes(file.type)){
+  if(file.size>10*1024*1024)throw new Error("A imagem "+file.name+" excede 10 MB.");
+  return file;
+ }
+ if(!("createImageBitmap" in window))throw new Error("Formato não compatível em "+file.name+". Converta para JPG, PNG ou WebP.");
+ let bitmap;try{bitmap=await createImageBitmap(file);}catch(_){throw new Error("Não foi possível ler "+file.name+". Converta para JPG/JPEG e tente novamente.");}
+ const canvas=document.createElement("canvas"),scale=Math.min(1,2400/Math.max(bitmap.width,bitmap.height));
+ canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+ canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.88));
+ if(!blob)throw new Error("Falha ao preparar "+file.name+".");
+ if(blob.size>10*1024*1024)throw new Error("A imagem "+file.name+" excede 10 MB após conversão.");
+ return new File([blob],file.name.replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg"});
+}
+async function addVisitGalleryPhotos(event){
+ const files=[...(event.target.files||[])];event.target.value="";
+ const room=8-visitExistingPhotoCount()-visitQueuedPhotoCount();
+ if(room<=0){alert("Este relatório já atingiu o limite de 8 fotos.");return;}
+ if(files.length>room)alert("Só serão acrescentadas "+room+" foto(s), para respeitar o limite de 8 por relatório.");
+ for(const file of files.slice(0,room)){try{pendingVisitGalleryFiles.push(await prepareVisitImage(file));}catch(error){alert(error.message);}}
+ refreshVisitPhotoQueue();
+}
+async function captureVisitPhoto(event){
+ const file=event.target.files?.[0];event.target.value="";if(!file)return;
+ try{
+  if(visitExistingPhotoCount()+visitQueuedPhotoCount()>=8)throw new Error("Este relatório já atingiu o limite de 8 fotos.");
+  pendingVisitCameraFiles.push(await prepareVisitImage(file));refreshVisitPhotoQueue();
+ }catch(error){alert(error.message||"Não foi possível acrescentar a foto.");}
+}
 async function saveVisit(id){
  const btn=document.getElementById("saveVisitBtn");if(btn){btn.disabled=true;btn.textContent="Salvando…";}
  try{
