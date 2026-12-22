@@ -607,7 +607,7 @@ function editPlan(id){openPlan(db.plans.find(x=>x.id===id))}
 function setPlanExecution(id,status){let x=db.plans.find(p=>p.id===id);if(!x)return;x.executionStatus=status;save()}
 function togglePeriodGroup(header){
  const group=header.closest("tr.period-group");if(!group)return;
- const expand=header.getAttribute("aria-expanded")!=="false";
+ const expand=header.getAttribute("aria-expanded")==="false";
  let row=group.nextElementSibling;
  while(row&&!row.classList.contains("period-group")){row.hidden=!expand;row=row.nextElementSibling;}
  header.setAttribute("aria-expanded",expand?"true":"false");
