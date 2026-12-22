@@ -970,16 +970,16 @@ async function prepareVisitImage(file){
 }
 async function addVisitGalleryPhotos(event){
  const files=[...(event.target.files||[])];event.target.value="";
- const room=8-visitExistingPhotoCount()-visitQueuedPhotoCount();
- if(room<=0){alert("Este relatório já atingiu o limite de 8 fotos.");return;}
- if(files.length>room)alert("Só serão acrescentadas "+room+" foto(s), para respeitar o limite de 8 por relatório.");
+ const room=15-visitExistingPhotoCount()-visitQueuedPhotoCount();
+ if(room<=0){alert("Este relatório já atingiu o limite de 15 fotos.");return;}
+ if(files.length>room)alert("Só serão acrescentadas "+room+" foto(s), para respeitar o limite de 15 por relatório.");
  for(const file of files.slice(0,room)){try{pendingVisitGalleryFiles.push(await prepareVisitImage(file));}catch(error){alert(error.message);}}
  refreshVisitPhotoQueue();
 }
 async function captureVisitPhoto(event){
  const file=event.target.files?.[0];event.target.value="";if(!file)return;
  try{
-  if(visitExistingPhotoCount()+visitQueuedPhotoCount()>=8)throw new Error("Este relatório já atingiu o limite de 8 fotos.");
+  if(visitExistingPhotoCount()+visitQueuedPhotoCount()>=15)throw new Error("Este relatório já atingiu o limite de 15 fotos.");
   pendingVisitCameraFiles.push(await prepareVisitImage(file));refreshVisitPhotoQueue();
  }catch(error){alert(error.message||"Não foi possível acrescentar a foto.");}
 }
@@ -989,7 +989,7 @@ async function saveVisit(id){
   const old=db.visits.find(v=>v.id===id)||{};
   const photos=[...(old.photos||[])].map((ph,i)=>({...ph,caption:document.getElementById("vphotoCaption"+i)?.value||ph.caption||""}));
   const files=[...pendingVisitCameraFiles,...pendingVisitGalleryFiles];
-  if(photos.length+files.length>8)throw new Error("O limite é de 8 fotos por registro.");
+  if(photos.length+files.length>15)throw new Error("O limite é de 15 fotos por registro.");
   for(const file of files){
    if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Use imagens JPEG, PNG ou WebP.");
    if(file.size>10*1024*1024)throw new Error("Cada foto deve ter no máximo 10 MB.");
