@@ -354,6 +354,50 @@ header .data-tools-menu button{width:100%;margin:0}
  .photo-capture-actions button{font-size:9.5px;padding:5px 3px}
 }
 
+
+/* Padronização visual institucional — desktop e mobile */
+:root{--ui-radius:13px;--ui-space:14px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5}
+main section{width:100%}
+.sectionhead{align-items:flex-start;text-align:left;padding:2px 0}
+.sectionhead>div{min-width:0;text-align:left}
+.sectionhead h2{font-size:clamp(17px,2vw,20px);line-height:1.25;letter-spacing:-.2px}
+.sectionhead .muted{margin-top:3px;line-height:1.4}
+h3{line-height:1.3}
+.panel,.card{border-radius:var(--ui-radius)}
+label{line-height:1.35;text-align:left}
+input,select,textarea{text-align:left}
+button,.tab{font-family:inherit;line-height:1.25}
+.empty{text-align:center}
+.visit-card{margin:0 0 14px;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#191919,#111);box-shadow:0 6px 18px #0003}
+.visit-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:rgba(214,173,50,.07)}
+.visit-card-head h3{margin:3px 0 0;font-size:16px;color:var(--text)}
+.visit-card-kicker{font-size:10px;letter-spacing:1.2px;font-weight:800;color:#d6ad32}
+.visit-photo-count{flex:0 0 auto;padding:5px 9px;border:1px solid #69551e;border-radius:99px;color:#e8cc70;font-size:11px;font-weight:750}
+.visit-card-body{padding:14px 16px;text-align:left}
+.visit-card-label{display:block;margin:0 0 5px;color:#d6ad32;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+.visit-card-body p{margin:0 0 12px;color:var(--text);line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.visit-card-extra{padding-top:10px;border-top:1px solid var(--line);margin-top:8px}
+.visit-card-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:11px 16px;border-top:1px solid var(--line);background:rgba(255,255,255,.025)}
+.visit-card-actions button{min-width:130px}
+.visit-card .visitphotos{margin:8px 0 2px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px}
+.visit-card .visitphotos img{height:125px;max-height:125px;object-fit:cover}
+.visit-card .visitphotos figcaption{color:var(--muted);line-height:1.35}
+.dark .visit-card{background:linear-gradient(145deg,#191919,#111);border-color:#383838}
+@media(max-width:650px){
+ .sectionhead{gap:9px;margin:10px 0 13px}
+ .sectionhead h2{font-size:17px}
+ .sectionhead>.primary,.sectionhead>button{width:auto;max-width:48%;padding:8px 10px;font-size:11px}
+ .visit-card{margin-bottom:11px;border-radius:12px}
+ .visit-card-head{padding:11px 12px}
+ .visit-card-head h3{font-size:14px}
+ .visit-card-body{padding:11px 12px}
+ .visit-card-actions{padding:9px 12px;display:grid;grid-template-columns:1fr 1fr}
+ .visit-card-actions button{min-width:0;width:100%;padding:8px 5px;font-size:11px}
+ .visit-card .visitphotos{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .visit-card .visitphotos img{height:105px;max-height:105px}
+}
+
 </style>
 
 <!-- Identidade institucional e compartilhamento -->
@@ -663,11 +707,14 @@ let controlPeriods=[...new Set(db.plans.map(x=>(x.period||"Período não informa
 document.getElementById("controlRows").innerHTML=controlPeriods.map(period=>{let items=db.plans.filter(x=>(x.period||"Período não informado").trim()===period);let done=items.filter(x=>x.executionStatus==="Executada").length,partial=items.filter(x=>x.executionStatus==="Parcialmente executada").length;return `<tr class="period-group"><td colspan="5"><div class="period-title" role="button" tabindex="0" aria-expanded="true" onclick="togglePeriodGroup(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePeriodGroup(this)}"><span class="period-label"><span class="period-arrow" aria-hidden="true">▼</span>${esc(period)}</span><span class="period-count">${items.length} atividade(s) · ${done} concluída(s) · ${partial} parcial(is)</span></div></td></tr>`+items.map(x=>`<tr class="period-item"><td>${esc(x.period)}</td><td>${esc(x.front)}</td><td><b>${esc(x.task)}</b><div class="muted small">${esc(x.team||"")}</div></td><td><div class="exec-actions">${[["Executada","sel-done","✓ Executada"],["Parcialmente executada","sel-partial","◐ Parcial"],["Não executada","sel-no","✕ Não executada"],["Pendente","sel-pending","○ Pendente"]].map(([v,cl,txt])=>`<button class="${(x.executionStatus||"Pendente")===v?cl:""}" onclick="setPlanExecution(${x.id},'${v}')">${txt}</button>`).join("")}</div></td><td><textarea rows="2" placeholder="Registrar observações..." onchange="setPlanNote(${x.id},this.value)">${esc(x.executionNote||"")}</textarea></td></tr>`).join("")}).join("")||'<tr><td colspan="5" class="empty">Cadastre atividades na aba Programação semanal para iniciar o controle.</td></tr>';
 let weeks=[...new Set(db.materials.map(x=>x.week||"Semana não informada"))];
 document.getElementById("materialRows").innerHTML=weeks.map(w=>{let items=db.materials.filter(x=>(x.week||"Semana não informada")===w);return `<tr class="weekhead"><td colspan="7"><div class="week-title" role="button" tabindex="0" aria-expanded="true" onclick="toggleWeekGroup(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWeekGroup(this)}"><span class="week-label"><span class="week-arrow" aria-hidden="true">▼</span><span><b>📅 Semana: ${esc(w)}</b> <span class="muted small">(${items.length} materiais)</span></span></span><button class="primary" onclick="event.stopPropagation();printMaterials(${JSON.stringify(w).replaceAll("\"","&quot;")})">🖨 Imprimir esta semana</button></div></td></tr>`+items.map(x=>{let pend=Math.max(0,x.requested-x.received),st=x.received>=x.requested?"Recebido":x.received>0?"Parcial":"Pendente";return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.unit)}</td><td>${x.requested}</td><td>${x.received}</td><td>${pill(st)}${pend?`<div class="small muted">Faltam ${pend}</div>`:""}</td><td><label class="receivecheck"><input type="checkbox" ${x.requested>0&&x.received>=x.requested?"checked":""} onchange="setMaterialReceived(${x.id},this.checked)"> Recebido</label><button class="secondary" onclick="editMaterial(${x.id})">Editar</button></td><td><textarea rows="2" class="material-note" placeholder="Observações..." onchange="setMaterialNote(${x.id},this.value)">${esc(x.observations||"")}</textarea></td></tr>`}).join("")}).join("");
-document.getElementById("visitRows").innerHTML=db.visits.slice().reverse().map(x=>`<div class="panel" style="margin-bottom:10px"><b>Visita de ${esc(x.date)}</b><p>${esc(x.notes)}</p>${(x.photos||[]).length?`<div class="visitphotos">${x.photos.map(ph=>`<figure><img src="${esc(ph.url)}"><figcaption>${esc(ph.caption||"")}</figcaption></figure>`).join("")}</div>`:""}<div class="actions"><button class="secondary" onclick="editVisit(${x.id})">Editar</button><button class="primary" onclick="printVisit(${x.id})">Imprimir relatório</button></div></div>`).join("");
+document.getElementById("visitRows").innerHTML=db.visits.slice().reverse().map(x=>{const summary=x.notes||x.activities||"Sem resumo informado.";const photos=x.photos||[];return `<article class="visit-card"><div class="visit-card-head"><div><span class="visit-card-kicker">REGISTRO DIÁRIO DE OBRA</span><h3>Visita de ${esc(formatDisplayText(x.date||"Data não informada"))}</h3></div><span class="visit-photo-count">${photos.length} foto(s)</span></div><div class="visit-card-body"><div class="visit-card-label">Resumo do registro</div><p>${esc(formatDisplayText(summary))}</p>${x.activities&&x.notes?`<div class="visit-card-extra"><span class="visit-card-label">Serviços executados</span><p>${esc(formatDisplayText(x.activities))}</p></div>`:""}${photos.length?`<div class="visit-card-label">Registro fotográfico</div><div class="visitphotos">${photos.map(ph=>`<figure><img src="${esc(ph.url)}" alt="Fotografia da visita"><figcaption>${esc(formatDisplayText(ph.caption||"Registro fotográfico"))}</figcaption></figure>`).join("")}</div>`:""}</div><div class="visit-card-actions"><button class="secondary" onclick="editVisit(${x.id})">Editar registro</button><button class="primary" onclick="printVisit(${x.id})">Imprimir relatório</button></div></article>`}).join("")||'<div class="empty">Nenhum diário de obra registrado.</div>';
 renderDashboard();
 }
 function setServiceFront(front){activeServiceFront=front;render()}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function formatDisplayText(value){
+ return String(value??"").replace(/(^|[.!?]\s+|\n\s*)([a-záàâãéêíóôõúç])/g,(match,prefix,letter)=>prefix+letter.toLocaleUpperCase("pt-BR"));
+}
 document.getElementById("themeBtn").textContent=document.documentElement.classList.contains("dark")?"☀️ Modo claro":"🌙 Modo escuro";
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));b.classList.add("active");document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById(b.dataset.page).classList.remove("hidden")});
 function show(title,body){document.getElementById("modalTitle").textContent=title;document.getElementById("modalBody").innerHTML=body;document.getElementById("modal").classList.remove("hidden")}
