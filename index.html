@@ -445,7 +445,7 @@ async function addProject(){
  const p={id:"obra-"+Date.now(),name,municipality,state,status,createdAt:new Date().toISOString(),data:emptyProjectData()};
  db.projects.push(p);await save();manageProjects();
 }
-function openProject(id){
+async function openProject(id){
  const target=db.projects.find(p=>p.id===id);if(!target)return alert("Obra não encontrada.");
  const current=db.projects.find(p=>p.id===db.activeProjectId);if(current)current.data=captureProjectData();
  db.activeProjectId=id;applyProjectData(target.data);activeServiceFront="Todas";
