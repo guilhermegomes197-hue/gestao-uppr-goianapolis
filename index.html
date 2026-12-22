@@ -140,6 +140,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .dark input,.dark select,.dark textarea{background:#101010;color:#f4f4f4;border:1px solid #454545;border-radius:9px}
 .dark th{background:#29230f;color:#f6d76c;border-color:#4b401e}.dark td{border-color:#333}
 .dark .pill{border:1px solid #454545}.dark .sectionhead{gap:12px}
+.dashboard-summary-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.dashboard-summary-cards>.card{min-width:0;padding:16px;min-height:88px}
+@media(max-width:800px){.dashboard-summary-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:420px){.dashboard-summary-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dashboard-summary-cards>.card{padding:11px}}
 .dark .dashcards .card{position:relative;overflow:hidden}.dark .dashcards .card:after{content:"";position:absolute;right:-22px;top:-28px;width:90px;height:90px;border-radius:50%;border:1px solid #d5ae3b25}
 .donut-layout{display:flex;align-items:center;gap:22px;flex-wrap:wrap;min-height:190px}.donut{width:158px;height:158px;border-radius:50%;position:relative;flex:0 0 158px;background:#333;box-shadow:0 5px 22px #0005}.donut:after{content:"";position:absolute;inset:29%;border-radius:50%;background:#151515;border:1px solid #333}.donut-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:1;text-align:center}.donut-center strong{font-size:26px;color:#f2ce62}.donut-center span{font-size:10px;color:var(--muted)}.donut-legend{display:grid;gap:9px;flex:1;min-width:150px}.donut-key{display:flex;align-items:center;gap:8px;font-size:12px}.donut-dot{width:10px;height:10px;border-radius:3px;flex:0 0 10px}.donut-key b{margin-left:auto}.workspace-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid #65521c;background:#17140a;color:#f2d36d;border-radius:999px;font-size:11px;font-weight:750}
 @media(max-width:650px){.dark nav{padding:7px}.donut-layout{justify-content:center}.donut-legend{width:100%}.logo{background:#000}}
@@ -315,7 +319,7 @@ header .data-tools-menu button{width:100%;margin:0}
 </div>
 <div class="grid2"><div class="panel"><h3>Situação dos serviços</h3><div id="dashStatusChart" class="chartbars"></div></div><div class="panel"><h3>Planejado × executado</h3><div id="dashExecutionChart" class="chartbars"></div></div></div>
 <div class="grid2" style="margin-top:14px"><div class="panel"><h3>Distribuição dos serviços</h3><div id="dashServiceDonut" class="donut-layout"><div class="muted small">Carregando distribuição…</div></div></div><div class="panel"><h3>Situação da programação</h3><div id="dashPlanDonut" class="donut-layout"><div class="muted small">Carregando distribuição…</div></div></div></div>
-<div class="cards">
+<div class="cards dashboard-summary-cards">
 <div class="card"><div class="muted">Serviços cadastrados</div><div class="metric" id="mTotal">0</div></div>
 <div class="card"><div class="muted">Concluídos</div><div class="metric" id="mDone">0</div></div>
 <div class="card"><div class="muted">Em andamento</div><div class="metric" id="mDoing">0</div></div>
@@ -330,7 +334,7 @@ header .data-tools-menu button{width:100%;margin:0}
 <div id="evoChart" class="evochart"></div>
 <div class="evoinspect"><label for="evoCursor">Percorra os registros:</label><input id="evoCursor" type="range" min="0" max="0" value="0" oninput="inspectEvolution(this.value)"><div id="evoDetail" class="evoDetail">Registre a primeira evolução para começar a acompanhar a curva.</div></div>
 <div class="muted small">O percentual é calculado pela média dos avanços informados nos serviços do ambiente. Registre uma evolução após atualizar os serviços em cada visita. O histórico não é recalculado retroativamente.</div>
-</div>\n<div class="grid2"><div class="panel"><h3>Avanço registrado por frente</h3><div class="muted small">Média dos percentuais informados nos serviços de cada ambiente.</div><div id="frontSummary"></div></div><div class="panel"><h3>Situação dos serviços</h3><div id="statusChart" class="chartbars"></div><div class="muted small">Acompanhe a distribuição dos serviços cadastrados por situação.</div></div></div>
+</div><div class="grid2"><div class="panel"><h3>Avanço registrado por frente</h3><div class="muted small">Média dos percentuais informados nos serviços de cada ambiente.</div><div id="frontSummary"></div></div><div class="panel"><h3>Situação dos serviços</h3><div id="statusChart" class="chartbars"></div><div class="muted small">Acompanhe a distribuição dos serviços cadastrados por situação.</div></div></div>
 <div class="grid2" style="margin-top:14px"><div class="panel"><h3>Controle de materiais</h3><div id="materialChart" class="chartbars"></div><div class="muted small">Situação calculada com base nas quantidades cadastradas. Confira os itens pré-carregados antes de usar como saldo oficial.</div></div><div class="panel"><h3>Histórico de acompanhamento</h3><div id="visitChart"></div><div class="muted small">Registros de visitas cadastrados no diário; não representa avanço físico medido.</div></div></div>
 <div class="panel" style="margin-top:14px"><h3>Alertas e próximos passos</h3><ul id="alerts"><li>Atualize o status dos serviços após cada visita.</li><li>Registre entregas e consumo de materiais.</li><li>Cadastre datas quando o planejamento estiver definido.</li></ul></div>
 </section>
