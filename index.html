@@ -565,7 +565,7 @@ header>.actions #themeBtn{min-height:40px}
 <div class="project-selector-bar"><div class="project-selector-inner"><div class="selected-project"><span class="selected-project-label">OBRA SELECIONADA</span><strong id="activeProjectLabel">UPPR GOIANÁPOLIS</strong><span class="selected-project-location" id="activeProjectLocation">Goianápolis – GO</span></div><button class="secondary manage-projects-btn" onclick="manageProjects()">Adicionar / Selecionar Obra</button></div></div>
 <div class="wrap">
 <nav id="nav">
-<button class="tab active" data-page="painel">Visão geral</button><button class="tab" data-page="servicos">Serviços</button><button class="tab" data-page="cronograma">Programação semanal</button><button class="tab" data-page="controle">Controle de execução</button><button class="tab" data-page="materiais">Materiais</button><button class="tab" data-page="visitas">Diário de obra</button>
+<button class="tab active" data-page="painel">Visão geral</button><button class="tab" data-page="servicos">Serviços</button><button class="tab" data-page="cronograma-geral">Cronograma Geral</button><button class="tab" data-page="cronograma">Programação semanal</button><button class="tab" data-page="controle">Controle de execução</button><button class="tab" data-page="materiais">Materiais</button><button class="tab" data-page="visitas">Diário de obra</button>
 </nav>
 <main>
 <section id="painel">
@@ -595,6 +595,12 @@ header>.actions #themeBtn{min-height:40px}
 <section id="servicos" class="hidden">
 <div class="sectionhead"><div><h2>Cadastro de serviços</h2><div class="muted small">Lista mestra das frentes de trabalho</div></div><div class="actions"><button class="secondary" onclick="manageFronts()">+ Novo ambiente</button><button class="secondary" onclick="manageStages()">+ Nova etapa</button><button class="primary" onclick="openService()">+ Novo serviço</button></div></div>
 <div class="actions" id="serviceFilters" style="margin-bottom:12px;gap:7px;flex-wrap:wrap"></div><div class="panel tablewrap"><table><thead><tr><th>Serviço</th><th>Início previsto</th><th>Término previsto</th><th>Duração</th><th>Status</th><th>Avanço</th><th>Ações</th></tr></thead><tbody id="serviceRows"></tbody></table></div>
+</section>
+<section id="cronograma-geral" class="hidden">
+<div class="sectionhead"><div><h2>Cronograma Geral</h2><div class="muted small">Visualização do prazo previsto dos serviços cadastrados, organizada por ambiente e etapa.</div></div><button class="secondary" onclick="document.querySelector('.tab[data-page=servicos]')?.click()">Gerenciar serviços</button></div>
+<div class="panel gantt-toolbar"><div><label for="ganttFront">Filtrar ambiente</label><select id="ganttFront" onchange="renderGeneralSchedule()"><option value="Todas">Todos os ambientes</option></select></div><div><label for="ganttScale">Escala de tempo</label><select id="ganttScale" onchange="renderGeneralSchedule()"><option value="week">Semanas</option><option value="month">Meses</option></select></div><div id="ganttSummary" class="gantt-summary">Aguardando dados do cronograma.</div></div>
+<div id="ganttContent"></div>
+<div class="gantt-legend"><span><i class="gantt-key planned"></i>Prazo previsto</span><span><i class="gantt-key progress"></i>Avanço informado</span><span class="muted small">O percentual da barra corresponde ao avanço registrado no cadastro do serviço.</span></div>
 </section>
 <section id="cronograma" class="hidden">
 <div class="sectionhead"><div><h2>Programação semanal</h2><div class="muted small">Cadastre aqui o que está previsto para cada semana. A programação fica preservada mesmo após o controle da execução.</div></div><button class="primary" onclick="openPlan()">+ Programar atividade</button></div>
@@ -857,7 +863,36 @@ let weeks=[...new Set(db.materials.map(x=>x.week||"Semana não informada"))];
 document.getElementById("materialRows").innerHTML=weeks.map(w=>{let items=db.materials.filter(x=>(x.week||"Semana não informada")===w);return `<tr class="weekhead"><td colspan="7"><div class="week-title"><span class="week-label" role="button" tabindex="0" aria-expanded="true" onclick="toggleWeekGroup(this)" onkeydown="if(event.key===String.fromCharCode(13)||event.key===String.fromCharCode(32)){event.preventDefault();toggleWeekGroup(this)}"><span class="week-arrow" aria-hidden="true">▼</span><span><b>📅 Semana: ${esc(w)}</b> <span class="muted small">(${items.length} materiais)</span></span></span><button type="button" class="secondary" style="margin-left:10px" data-week="${esc(w)}" onclick="event.preventDefault();event.stopImmediatePropagation();addMaterialToWeek(this.dataset.week)">＋ Adicionar material</button><button class="primary" onclick="event.stopPropagation();printMaterials(${JSON.stringify(w).replaceAll("\"","&quot;")})">🖨 Imprimir esta semana</button></div></td></tr>`+items.map(x=>{let pend=Math.max(0,x.requested-x.received),st=x.received>=x.requested?"Recebido":x.received>0?"Parcial":"Pendente";return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.unit)}</td><td>${x.requested}</td><td>${x.received}</td><td>${pill(st)}${pend?`<div class="small muted">Faltam ${pend}</div>`:""}</td><td><label class="receivecheck"><input type="checkbox" ${x.requested>0&&x.received>=x.requested?"checked":""} onchange="setMaterialReceived(${x.id},this.checked)"> Recebido</label><button class="secondary" onclick="editMaterial(${x.id})">Editar</button></td><td><textarea rows="2" class="material-note" placeholder="Observações..." onchange="setMaterialNote(${x.id},this.value)">${esc(x.observations||"")}</textarea></td></tr>`}).join("")}).join("");
 document.getElementById("visitRows").innerHTML=db.visits.slice().reverse().map(x=>{const summary=x.notes||x.activities||"Sem resumo informado.";const photos=x.photos||[];return `<article class="visit-card"><div class="visit-card-head"><div><span class="visit-card-kicker">REGISTRO DIÁRIO DE OBRA</span><h3>Visita de ${esc(formatDisplayText(x.date||"Data não informada"))}</h3></div><span class="visit-photo-count">${photos.length} foto(s)</span></div><div class="visit-card-body"><div class="visit-card-label">Resumo do registro</div><p>${esc(formatDisplayText(summary))}</p>${x.activities&&x.notes?`<div class="visit-card-extra"><span class="visit-card-label">Serviços executados</span><p>${esc(formatDisplayText(x.activities))}</p></div>`:""}${photos.length?`<div class="visit-card-label">Registro fotográfico</div><div class="visitphotos">${photos.map(ph=>`<figure><img src="${esc(ph.url)}" alt="Fotografia da visita"><figcaption>${esc(formatDisplayText(ph.caption||"Registro fotográfico"))}</figcaption></figure>`).join("")}</div>`:""}</div><div class="visit-card-actions"><button class="secondary" onclick="editVisit(${x.id})">Editar registro</button><button class="primary" onclick="printVisit(${x.id})">Imprimir relatório</button></div></article>`}).join("")||'<div class="empty">Nenhum diário de obra registrado.</div>';
 renderDashboard();
+renderGeneralSchedule();
 }
+
+function renderGeneralSchedule(){
+ const host=document.getElementById("ganttContent"),frontSel=document.getElementById("ganttFront"),scaleSel=document.getElementById("ganttScale"),summary=document.getElementById("ganttSummary");
+ if(!host||!frontSel||!scaleSel||!summary)return;
+ const fronts=["Todas",...(db.fronts||[])],previous=frontSel.value||"Todas";
+ frontSel.innerHTML=fronts.map(f=>'<option value="'+esc(f)+'">'+(f==="Todas"?"Todos os ambientes":esc(f))+'</option>').join("");
+ frontSel.value=fronts.includes(previous)?previous:"Todas";
+ const items=(db.services||[]).filter(x=>frontSel.value==="Todas"||x.front===frontSel.value);
+ const dated=items.filter(x=>x.startDate&&x.endDate&&serviceDurationDays(x.startDate,x.endDate)!==null).sort((a,b)=>a.startDate.localeCompare(b.startDate));
+ summary.textContent=items.length+" serviço(s) · "+dated.length+" com período definido · "+(items.length-dated.length)+" sem datas completas";
+ if(!dated.length){host.innerHTML='<div class="gantt-empty">Ainda não há serviços com início e término previstos neste filtro.<br><br>Cadastre as datas em <b>Serviços → Editar</b> para visualizar as barras do cronograma.</div>';return;}
+ const utc=d=>new Date(d+"T00:00:00Z"),fmt=d=>utc(d).toLocaleDateString("pt-BR",{timeZone:"UTC"});
+ const min=utc(dated[0].startDate),max=utc(dated.reduce((v,x)=>x.endDate>v?x.endDate:v,dated[0].endDate));
+ const totalDays=Math.max(1,Math.round((max-min)/86400000)+1),scale=scaleSel.value;
+ const cursor=new Date(min),ticks=[];
+ if(scale==="month"){cursor.setUTCDate(1);while(cursor<=max){ticks.push({date:new Date(cursor),label:cursor.toLocaleDateString("pt-BR",{month:"short",year:"2-digit",timeZone:"UTC"})});cursor.setUTCMonth(cursor.getUTCMonth()+1);}}
+ else{const day=cursor.getUTCDay();cursor.setUTCDate(cursor.getUTCDate()-((day+6)%7));while(cursor<=max){ticks.push({date:new Date(cursor),label:cursor.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",timeZone:"UTC"})});cursor.setUTCDate(cursor.getUTCDate()+7);}}
+ const width=Math.max(760,totalDays*(scale==="month"?5:13));
+ const axis=ticks.map(t=>{const offset=(t.date-min)/86400000,position=Math.max(0,Math.min(100,offset/totalDays*100));return '<div class="gantt-tick" style="left:'+position+'%">'+esc(t.label)+'</div>';}).join("");
+ const groups=[...new Set(dated.map(x=>x.front||"Sem ambiente"))];
+ let html='<div class="gantt-shell"><div class="gantt-head" style="grid-template-columns:270px '+width+'px"><div class="gantt-label-head">SERVIÇO / AMBIENTE</div><div class="gantt-timeline-head">'+axis+'</div></div>';
+ groups.forEach(front=>{html+='<div class="gantt-group">'+esc(front)+'</div>';dated.filter(x=>(x.front||"Sem ambiente")===front).forEach(x=>{
+  const left=(utc(x.startDate)-min)/86400000/totalDays*100,span=serviceDurationDays(x.startDate,x.endDate)/totalDays*100,progress=Math.max(0,Math.min(100,Number(x.progress)||0));
+  html+='<div class="gantt-row" style="grid-template-columns:270px '+width+'px"><div class="gantt-service"><strong>'+esc(x.name||"Serviço sem nome")+'</strong><small>'+esc(x.stage||"Geral")+' · '+fmt(x.startDate)+' a '+fmt(x.endDate)+' · '+serviceDurationDays(x.startDate,x.endDate)+' dia(s)</small><small>'+esc(x.status||"Não informado")+' · '+progress+'%</small></div><div class="gantt-track"><div class="gantt-bar" title="'+esc(x.name)+' — '+progress+'% concluído" style="left:'+left+'%;width:'+Math.max(.4,span)+'%"><div class="gantt-bar-progress" style="width:'+progress+'%"></div><span class="gantt-bar-label">'+progress+'%</span></div></div></div>';
+ });});
+ host.innerHTML=html+'</div>';
+}
+
 function setServiceFront(front){activeServiceFront=front;render()}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function formatDisplayText(value){
@@ -1058,7 +1093,31 @@ function printVisit(id){
  .signature{margin:40mm auto 0;text-align:center;width:260px;border-top:1px solid #333;padding-top:5px;break-inside:avoid;page-break-inside:avoid}
  @page{size:A4 portrait;margin:10mm}
  @media print{*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{padding:0}.top,.head{background:#fff!important;color:#111!important;border:1px solid #222!important;border-bottom:5px solid #c9a227!important}.top strong{color:#111!important}.photos{break-inside:auto}figure{break-inside:avoid}}
- </style></head><body>
+ 
+/* Cronograma geral — gráfico de Gantt */
+.gantt-toolbar{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,.7fr) 2fr;gap:14px;align-items:end;margin-bottom:14px}
+.gantt-toolbar label{margin-top:0}.gantt-summary{padding:10px 12px;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:12px;min-height:39px;display:flex;align-items:center}
+.gantt-shell{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:rgba(120,140,170,.035)}
+.gantt-head,.gantt-row{display:grid;grid-template-columns:270px minmax(760px,1fr);min-width:1030px}
+.gantt-head{position:sticky;top:0;z-index:2;background:#f8fafc;border-bottom:1px solid var(--line)}
+.gantt-label-head{padding:12px;font-size:11px;font-weight:800;color:var(--muted);border-right:1px solid var(--line)}
+.gantt-timeline-head{position:relative;height:48px}
+.gantt-tick{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);padding:8px 4px;font-size:10px;color:var(--muted);white-space:nowrap}
+.gantt-row{min-height:58px;border-bottom:1px solid var(--line)}.gantt-row:last-child{border-bottom:0}
+.gantt-service{padding:9px 12px;border-right:1px solid var(--line);min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.gantt-service strong{font-size:12px;overflow-wrap:anywhere}.gantt-service small{font-size:10px;color:var(--muted)}
+.gantt-track{position:relative;min-height:58px;background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:5% 100%}
+.gantt-bar{position:absolute;top:17px;height:24px;min-width:4px;border-radius:6px;background:#9b7922;box-shadow:inset 0 0 0 1px #d5b34f;overflow:hidden}
+.gantt-bar-progress{height:100%;background:#35a875;border-radius:6px 0 0 6px}
+.gantt-bar-label{position:absolute;inset:0;display:flex;align-items:center;padding:0 7px;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden}
+.gantt-group{padding:9px 12px;background:rgba(190,150,40,.12);color:var(--text);font-size:11px;font-weight:800;border-bottom:1px solid var(--line)}
+.gantt-empty{padding:26px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);background:rgba(120,140,170,.04)}
+.gantt-legend{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:12px 2px;font-size:11px}.gantt-legend span{display:inline-flex;align-items:center;gap:6px}
+.gantt-key{display:inline-block;width:18px;height:9px;border-radius:3px}.gantt-key.planned{background:#9b7922}.gantt-key.progress{background:#35a875}
+.dark .gantt-head{background:#202020}.dark .gantt-shell{background:#111}.dark .gantt-group{background:#29230f;color:#f5d56a}
+@media(max-width:700px){.gantt-toolbar{grid-template-columns:1fr 1fr}.gantt-summary{grid-column:1/-1}.gantt-head,.gantt-row{grid-template-columns:190px minmax(760px,1fr);min-width:950px}.gantt-service{padding:8px}.gantt-service strong{font-size:11px}}
+
+</style></head><body>
  <div class="top"><img src="${PRINT_LOGO}" alt="Brasão Polícia Penal"><strong>POLÍCIA PENAL DO ESTADO DE GOIÁS</strong></div>
  <h1>RELATÓRIO DIÁRIO DE OBRA (RDO)</h1>
  <table class="meta"><tr><th>Relatório nº</th><td>${esc(v.reportNo||"—")}</td><th>Data</th><td>${esc(v.date||"—")}</td></tr>
